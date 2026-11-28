@@ -50,4 +50,5 @@ Use lowercase kebab-case for service directories and shared package names. Name 
 
 - [System Design Review](docs/architecture/system-design.md) covers architecture, data ownership, security, and the product roadmap.
 - [Project management guide](docs/PROJECT_MANAGEMENT.md) describes how work is organised into issues, epics, and pull requests.
+- [Codex multi-agent workflow](docs/CODEX_WORKFLOW.md) covers starting the lead session, delegation, and GitHub delivery.
 - [Product requirements](docs/product/requirements.md), [roadmap](docs/product/roadmap.md) and [web application design](docs/product/web-design.md).

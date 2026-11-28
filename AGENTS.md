@@ -2,9 +2,16 @@
 
 FinSight turns financial statements into verifiable records and evidence-backed answers. The first public MVP supports bank and credit card statements. Read the [system design](docs/architecture/system-design.md), the relevant decision records, and the [project management guide](docs/PROJECT_MANAGEMENT.md) before changing a component.
 
+## Native Codex development
+
+- In an authorized backlog run, the primary Codex session acts as lead. Follow the [multi-agent workflow](docs/CODEX_WORKFLOW.md) to select, claim, deliver, and verify one implementation issue at a time. Continue to the next eligible issue after handing off the current one. Keep prerequisites gated on verified changes on the default branch.
+- The lead delegates independent work to the native specialists in `.codex/agents/`. Use at most three open subagent threads, including QA and review. Subagents execute their assignments and report back. They do not delegate further, claim issues, publish changes, or change GitHub state.
+- The lead assigns exclusive write paths, coordinates shared contracts and owner-specific migrations, and integrates changes. Delegate verification to QA and review to a specialist who did not implement the change. The lead owns GitHub updates and delivery.
+- Get explicit human approval before architectural changes, destructive operations, production deployments, and PR merges. Escalate conflicts with an ADR or proposed changes to service boundaries, data ownership, or product milestones. Honor the current sandbox and permission settings.
+
 ## GitHub issue lifecycle
 
-Work on one issue at a time. Read its scope, dependencies, and acceptance criteria. Use the **Status** field on the [FinSight Engineering project](https://github.com/users/sandeep-raj-saimon/projects/2/views/1) for every issue you pick up.
+Implement one issue at a time. The lead can delegate independent subtasks within that issue. Read its scope, dependencies, and acceptance criteria. Use the **Status** field on the [FinSight Engineering project](https://github.com/users/sandeep-raj-saimon/projects/2/views/1) for every issue you pick up.
 
 1. Before editing, add the issue to the project if needed and set its status to **In Progress**. Verify the saved status.
 2. Reference the issue in the delivery commit or pull request. If acceptance still depends on review, checks, or additional work, keep the issue open. Use **In Review** while awaiting a required review.

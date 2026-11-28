@@ -77,7 +77,7 @@ Keep tasks small enough for one focused pull request. Avoid creating a separate 
 
 ## Working agreement with Codex
 
-- Work from one issue at a time.
+- Use the [native Codex multi-agent workflow](CODEX_WORKFLOW.md). The lead owns one issue in implementation at a time and delegates independent subtasks to specialists.
 - Read root `AGENTS.md` and linked design docs before coding.
 - Ask for clarification when an issue conflicts with an accepted ADR.
 - Do not silently expand scope or invent product requirements.
