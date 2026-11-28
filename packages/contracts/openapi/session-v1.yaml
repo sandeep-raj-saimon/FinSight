@@ -1,0 +1,224 @@
+openapi: 3.1.0
+info:
+  title: FinSight M0 Session API
+  version: 0.1.0
+  description: Draft Go API contract for the Next.js web server. Auth0 Universal Login and local sign-out are web flows.
+security:
+  - Auth0AccessToken: []
+paths:
+  /api/v1/session/bootstrap:
+    post:
+      operationId: bootstrapSession
+      summary: Create or load the caller's personal workspace
+      description: >
+        Requires write:session. Call after successful Auth0 sign-in. Send no request body.
+        The validated issuer and subject identify the caller. The user, personal workspace
+        and owner membership commit in one transaction. Retries and concurrent calls return
+        the same IDs. Existing denied access stays denied.
+      responses:
+        '201':
+          $ref: '#/components/responses/SessionCreated'
+        '200':
+          $ref: '#/components/responses/SessionFound'
+        '400':
+          $ref: '#/components/responses/UnexpectedBody'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/session:
+    get:
+      operationId: getSession
+      summary: Read the caller's current FinSight session context
+      description: >
+        Requires read:session. This operation performs no writes. The API resolves
+        active workspace access from FinSight's membership records.
+      responses:
+        '200':
+          $ref: '#/components/responses/SessionFound'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/SessionNotProvisioned'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    Auth0AccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Auth0 user access token issued for the configured FinSight API audience and web client.
+  headers:
+    NoStore:
+      description: Session responses must never be stored by caches.
+      required: true
+      schema:
+        type: string
+        const: no-store
+  schemas:
+    Session:
+      type: object
+      required: [user, workspace]
+      properties:
+        user:
+          type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+              minLength: 1
+              description: Opaque FinSight user ID.
+        workspace:
+          type: object
+          required: [id, kind, role]
+          properties:
+            id:
+              type: string
+              minLength: 1
+              description: Opaque FinSight workspace ID.
+            kind:
+              type: string
+              const: personal
+            role:
+              type: string
+              const: owner
+    SessionError:
+      type: object
+      required: [code, message]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum: [INVALID_REQUEST, UNAUTHENTICATED, ACCESS_DENIED, INSUFFICIENT_SCOPE, SESSION_NOT_PROVISIONED, SERVICE_UNAVAILABLE]
+        message:
+          type: string
+          description: A safe human-readable summary. Clients branch on the code.
+  examples:
+    PersonalSession:
+      summary: Synthetic session returned by first sign-in, repeat sign-in or lookup
+      value:
+        user:
+          id: 420a8d67-3d01-4bb2-b973-e9b17694bf12
+        workspace:
+          id: 7498940b-190e-4194-9323-a6b2c7e5f5f4
+          kind: personal
+          role: owner
+  responses:
+    SessionCreated:
+      description: The user, personal workspace and owner membership were created.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Location:
+          description: Relative path of the session resource.
+          required: true
+          schema:
+            type: string
+            const: /api/v1/session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Session'
+          examples:
+            firstSignIn:
+              $ref: '#/components/examples/PersonalSession'
+    SessionFound:
+      description: The caller has an active personal workspace.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Session'
+          examples:
+            existingSession:
+              $ref: '#/components/examples/PersonalSession'
+    UnexpectedBody:
+      description: The bootstrap request included a body.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionError'
+          example:
+            code: INVALID_REQUEST
+            message: Send the bootstrap request without a body.
+    Unauthenticated:
+      description: The required access token is missing, invalid or expired.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          description: Bearer challenge. Missing credentials receive Bearer. Invalid or expired credentials include invalid_token.
+          required: true
+          schema:
+            type: string
+            enum: [Bearer, 'Bearer error="invalid_token"']
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionError'
+          examples:
+            missingToken:
+              value:
+                code: UNAUTHENTICATED
+                message: Sign in to continue.
+            expiredToken:
+              value:
+                code: UNAUTHENTICATED
+                message: Sign in to continue.
+    Forbidden:
+      description: The valid caller lacks the required scope or active workspace access.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          description: For insufficient scope, include Bearer error="insufficient_scope".
+          schema:
+            type: string
+            const: 'Bearer error="insufficient_scope"'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionError'
+          examples:
+            workspaceAccessDenied:
+              value:
+                code: ACCESS_DENIED
+                message: Workspace access is unavailable.
+            scopeDenied:
+              value:
+                code: INSUFFICIENT_SCOPE
+                message: This operation is not permitted.
+    SessionNotProvisioned:
+      description: The authenticated user has no FinSight identity yet. Bootstrap can create it.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionError'
+          example:
+            code: SESSION_NOT_PROVISIONED
+            message: Set up your FinSight workspace to continue.
+    Unavailable:
+      description: An identity dependency is temporarily unavailable. Retry may succeed.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionError'
+          example:
+            code: SERVICE_UNAVAILABLE
+            message: The session service is temporarily unavailable.

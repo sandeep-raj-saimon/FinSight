@@ -913,7 +913,7 @@ Proposed resource groups:
 
 | Resource group | Responsibility |
 |---|---|
-| /api/v1/auth | Authentication |
+| /api/v1/session and /api/v1/session/bootstrap | [M0 session lookup and workspace setup](../../packages/contracts/openapi/session-v1.yaml) |
 | /api/v1/users | User management |
 | /api/v1/documents | Document lifecycle |
 | /api/v1/processing-jobs | Processing status |
@@ -1441,7 +1441,7 @@ The following decisions require explicit ADRs.
 | ADR | Decision | Required by |
 |---|---|---|
 | [ADR-001](../adr/001-service-boundaries-and-deployment.md) | Initial service boundaries and deployment strategy | M0 |
-| ADR-002 | Authentication and session management | M0 |
+| [ADR-002](../adr/002-authentication-and-session-management.md) | Auth0 sign-in and FinSight session management | M0 |
 | ADR-003 | Tenant isolation and database ownership | M0 |
 | ADR-004 | Repository and API conventions | M0 |
 | ADR-005 | Initial hosting and deployment platform | M0 |
@@ -1480,7 +1480,7 @@ ADR identifiers and titles are proposed conventions.
 
 The following implementation details remain unresolved:
 
-1. Authentication provider and session strategy.
+1. Auth0 environment configuration, sign-in methods, and session and token lifetimes under [ADR-002](../adr/002-authentication-and-session-management.md).
 2. Initial cloud hosting platform.
 3. Initial physical service deployment boundaries.
 4. PostgreSQL database and schema isolation approach.
