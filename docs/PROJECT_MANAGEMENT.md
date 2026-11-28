@@ -14,7 +14,7 @@ Use this hierarchy:
 1. **Project** — FinSight
 2. **Epic issue** — a major product or engineering workstream (titles begin with `[EPIC]`)
 3. **Task issue** — one reviewable implementation or design outcome
-4. **Pull request** — references the task issue and closes it when merged
+4. **Pull request** — references the task issue and delivers the changes for review and merge
 
 GitHub issue references in epic descriptions act as the initial parent/child index. Keep those lists updated when adding or splitting work.
 
@@ -35,7 +35,7 @@ GitHub issue references in epic descriptions act as the initial parent/child ind
 
 ## GitHub Projects board configuration
 
-Create one repository-level project named **FinSight Delivery** and add open issues from this repository.
+Use [FinSight Engineering](https://github.com/users/sandeep-raj-saimon/projects/2/views/1) to track issues from this repository.
 
 Recommended views:
 
@@ -96,4 +96,4 @@ Keep tasks small enough for one focused pull request. Avoid creating a separate 
 - Ask for clarification when an issue conflicts with an accepted ADR.
 - Do not silently expand scope or invent product requirements.
 - Add tests and update docs/contracts in the same change.
-- Reference the issue in the pull request and close it only when acceptance criteria are met.
+- Follow the [GitHub issue lifecycle](../AGENTS.md#github-issue-lifecycle). Set **In Progress** when picking up an issue. Once the verified changes reach the default branch, set **Done** before closing the issue as **Completed**.
