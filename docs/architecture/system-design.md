@@ -236,6 +236,17 @@ The diagram represents the target logical architecture.
 
 It does not imply that every component must initially be deployed as an independent service.
 
+## 6.1 First deployable context
+
+```mermaid
+flowchart LR
+    USER[User] --> WEB[Next.js web application]
+    WEB -->|HTTPS application API| API[Go API: identity and tenancy]
+    API -->|Identity runtime role| PG[(PostgreSQL: identity data)]
+```
+
+As the first release grows, the Go API hosts document management, canonical transactions, credit cards, and analytics as modules. The document-processing worker exchanges events and accesses authorized source documents. The intelligence service calls governed financial APIs and uses its own retrieval index. [ADR-001](../adr/001-service-boundaries-and-deployment.md) specifies the deployment sequence and data access rules.
+
 # 7. Service Architecture
 
 ## 7.1 Frontend Application
@@ -504,19 +515,17 @@ It must use governed financial APIs for structured financial questions.
 
 # 8. Data Ownership and Storage
 
-| Domain | Authoritative owner |
-|---|---|
-| Users and tenants | Identity Service |
-| Original documents | Document Service |
-| Document metadata | Document Service |
-| Processing jobs | Document Processing Service |
-| Extraction artifacts | Document Processing Service |
-| Canonical transactions | Transaction Service |
-| Credit card statements | Credit Card Domain |
-| Loans and EMI schedules | Loan Domain |
-| Connector credentials and state | Data Connector Service |
-| Financial aggregates | Analytics read models |
-| Document embeddings | AI Intelligence Service |
+| Data | Logical owner | Initial deployment |
+|---|---|---|
+| Users, tenants, and memberships | Identity Service | Go API, M0 |
+| Original documents and metadata | Document Service | Go API, M1 |
+| Processing jobs and extraction artifacts | Document Processing Service | Python worker, M2 |
+| Canonical transactions | Transaction Service | Go API, M2 |
+| Credit card accounts and statements | Credit Card Domain | Go API, M2 |
+| Derived financial aggregates and projections | Analytics Service | Go API, M3 |
+| Document embeddings and retrieval index | AI Intelligence Service | Python/FastAPI service, M4 |
+| Loans and EMI schedules | Loan Domain | Go API, M5 |
+| Connector credentials and state | Data Connector Service | To be determined for M6 |
 
 ## 8.1 Database Strategy
 
@@ -526,9 +535,9 @@ During initial development, services may share a PostgreSQL instance while maint
 
 Independent database infrastructure may be introduced as operational requirements evolve.
 
-Cross-service database writes are prohibited.
+Cross-service database reads and writes are prohibited, including between modules within the same deployment. Only the owning service accesses its tables.
 
-Cross-service dependencies must use defined APIs, events or governed read models.
+Cross-service dependencies must use defined application interfaces, APIs, or events. A service can query a projection it maintains from published events.
 
 ## 8.2 Monetary Representation
 
@@ -1395,7 +1404,7 @@ The following decisions require explicit ADRs.
 
 | ADR | Decision | Required by |
 |---|---|---|
-| ADR-001 | Initial service boundaries and deployment strategy | M0 |
+| [ADR-001](../adr/001-service-boundaries-and-deployment.md) | Initial service boundaries and deployment strategy | M0 |
 | ADR-002 | Authentication and session management | M0 |
 | ADR-003 | Tenant isolation and database ownership | M0 |
 | ADR-004 | Repository and API conventions | M0 |
