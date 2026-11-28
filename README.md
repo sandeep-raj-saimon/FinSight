@@ -46,6 +46,12 @@ See the [local PostgreSQL guide](infrastructure/docker/README.md) for connection
 
 Use lowercase kebab-case for service directories and shared package names. Name services after their business capability and packages after the contract or behavior they share. Follow the language's conventions for imports and source packages. Add component directories when they have code, contracts, or configuration to own.
 
+## Pull request checks
+
+The [CI workflow](.github/workflows/ci.yml) runs **M0 checks** on pull requests. It checks diff whitespace and shell syntax, validates the Compose configuration, tests PostgreSQL startup and persistence, applies and tests the identity schema on PostgreSQL 17, and lints and bundles the session OpenAPI contract. A failing step fails the job.
+
+Add language-specific formatting, linting, tests, and build commands to CI as the Go API and Next.js app land. The M0 checks currently build the shared API contract bundle.
+
 ## Project documentation
 
 - [System Design Review](docs/architecture/system-design.md) covers architecture, data ownership, security, and the product roadmap.
