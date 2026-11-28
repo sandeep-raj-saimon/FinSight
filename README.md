@@ -19,9 +19,20 @@ Extracted data is validated before it becomes part of the financial ledger. Reco
 
 ## Project status
 
-FinSight is building its application foundation. The repository contains the monorepo structure, system design, and project management documentation. The application and local development setup are scheduled for this milestone.
+FinSight is building its application foundation. The repository contains the system design, project management documentation, and a local PostgreSQL setup.
 
 The planned stack uses Next.js and TypeScript for the web app, Go for core services, Python and FastAPI for document processing and AI, and PostgreSQL for application data. S3-compatible storage, Kafka, and pgvector are introduced as document management, asynchronous processing, and retrieval come online.
+
+## Local development
+
+Start Docker and run these commands from the repository root.
+
+```sh
+cd infrastructure/docker
+docker compose up --wait
+```
+
+See the [local PostgreSQL guide](infrastructure/docker/README.md) for connection settings, shutdown and the persistence smoke test.
 
 ## Repository layout
 
