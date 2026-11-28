@@ -14,9 +14,10 @@ Start with two application deployments. Next.js serves the user interface and ca
 |---|---|
 | M0 — Application Foundation | Next.js web application and Go API with identity and tenancy. PostgreSQL runs as a supporting dependency. |
 | M1 — Document Management | Add the document module to the Go API. Add private S3-compatible object storage for original files. |
-| M2 — Financial Document Processing | Add transaction and credit card modules to the Go API. Introduce a separately deployed Python document-processing worker and Kafka. |
-| M3 — Financial Dashboard | Add analytics to the Go API. The analytics module uses financial query interfaces or builds a projection from accepted financial events. |
-| M4 — Financial Intelligence | Introduce a separately deployed Python/FastAPI intelligence service. It calls governed financial APIs and maintains its own retrieval index. |
+| M2.1 — Credit Card Processing | Add the transaction and credit card modules and bank-compatible account and ledger contracts to the Go API. Introduce a Python document-processing worker and Kafka. |
+| M2.2 — Bank Account Processing | Add the Bank Account module to the Go API and a bank parser to the existing worker. Debit card activity is represented in the bank account ledger. |
+| M3 — Unified Financial Dashboard | Add reconciliation and analytics to the Go API. Analytics uses authorized domain query interfaces or owns projections from accepted financial records and reconciliation events. |
+| M4 — AI Financial Intelligence | Introduce a separately deployed Python/FastAPI intelligence service. It calls governed financial APIs and maintains its own retrieval index. |
 
 Loans and automated connectors enter in later milestones. The system design review tracks their logical boundaries and ownership. Evaluate an independent deployment when a module has a demonstrated scaling, isolation, or release need.
 

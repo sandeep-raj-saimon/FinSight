@@ -1,6 +1,6 @@
 # FinSight repository instructions
 
-FinSight turns financial statements into verifiable records and evidence-backed answers. The first release focuses on credit card statements. Read the [system design](docs/architecture/system-design.md), the relevant decision records, and the [project management guide](docs/PROJECT_MANAGEMENT.md) before changing a component.
+FinSight turns financial statements into verifiable records and evidence-backed answers. The first public MVP supports bank and credit card statements. Read the [system design](docs/architecture/system-design.md), the relevant decision records, and the [project management guide](docs/PROJECT_MANAGEMENT.md) before changing a component.
 
 ## GitHub issue lifecycle
 

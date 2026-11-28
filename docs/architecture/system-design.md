@@ -1,8 +1,8 @@
 # FinSight — System Design Review (SDR)
 
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 28 November 2026  
-**Status:** Architecture baseline — pending final review  
+**Status:** Product scope approved. Detailed implementation decisions remain subject to review.  
 **Project:** FinSight  
 **Repository:** github.com/sandeep-raj-saimon/FinSight
 
@@ -31,53 +31,25 @@ Infrastructure and architectural complexity will be introduced according to prod
 
 # 2. Product Vision
 
-FinSight aims to provide a unified interface for understanding personal finances across:
+FinSight is an AI-powered personal financial intelligence platform that transforms bank and credit card statements into verifiable records and actionable insights. Users can ask how much they spent across accounts, compare UPI with card purchases, inspect card payment evidence, or see which merchants account for most spending. Longer-term capabilities include loans, EMIs and prepayment scenarios.
 
-- Credit cards.
-- Bank accounts.
-- Financial statements.
-- Payment transactions.
-- Loans.
-- EMIs.
-- Spending patterns.
-- Financial obligations.
-
-Users should eventually be able to ask questions such as:
-
-- How much did I spend on food last month?
-- What is my current credit card outstanding balance?
-- Which subscriptions am I paying for?
-- When is my next credit card payment due?
-- How much interest would I save by prepaying my loan?
-- How has my monthly spending changed?
-
-Responses must be grounded in accepted financial records or attributable source documents.
+Answers are grounded in accepted records or attributable documents and include relevant coverage limitations.
 
 # 3. Scope
 
 ## 3.1 First Public MVP
 
-The initial MVP will focus on credit card financial intelligence.
+Support one bank statement format and one credit card statement format. The initial institutions and formats remain open.
 
-Users must be able to:
+Users can register and authenticate, upload and manage both types of statements, track processing, review and correct extracted records, inspect transactions, view spending, income and cashflow across accounts, inspect statement balances and credit card due dates, review ambiguous reconciliation matches, and ask financial questions with inspectable evidence.
 
-1. Register and authenticate.
-2. Upload credit card statements.
-3. View and manage uploaded documents.
-4. Track document processing status.
-5. Review extracted financial transactions.
-6. Correct incorrectly extracted information.
-7. View spending summaries and categories.
-8. View statement balances and payment due dates.
-9. Ask natural-language questions about their financial information.
-10. Inspect supporting evidence for AI-generated answers.
+Bank statements may identify debit card purchases, UPI, transfers, salary and other income, ATM withdrawals, direct debits, refunds and credit card repayments. Missing payment methods stay unknown. The degree of classification depends on what the source actually provides.
 
 ## 3.2 Future Scope
 
-- Bank statement processing.
 - Loan and EMI management.
 - Loan prepayment simulations.
-- Automated payment reconciliation.
+- Loan payment reconciliation.
 - Gmail-based document ingestion.
 - SMS-based ingestion, subject to platform restrictions.
 - Account Aggregator integrations, subject to eligibility and regulatory requirements.
@@ -93,7 +65,8 @@ The initial system will not:
 - Initiate bank transfers.
 - Provide regulated investment advice.
 - Store internet banking credentials.
-- Store OTPs, CVVs or full credit card numbers.
+- Store OTPs, CVVs, full credit card numbers or full bank account numbers.
+- Deploy a separate debit card microservice.
 - Require every proposed microservice to be deployed from day one.
 - Allow an LLM to directly modify authoritative financial records.
 - Depend on automated bank integrations for MVP delivery.
@@ -196,45 +169,44 @@ Specific libraries, authentication providers, model providers, deployment platfo
 
 ```mermaid
 flowchart TD
-    USER[User] --> WEB[Next.js Web Application]
-    WEB --> API[Application API Boundary]
-
-    API --> ID[Identity Service]
+    USER[User] --> WEB[Next.js web application]
+    WEB --> API[Application API boundary]
+    API --> ID[Identity and tenancy]
     API --> DOC[Document Service]
-    API --> FIN[Financial Domain Services]
-    API --> ANALYTICS[Analytics Service]
+    API --> FIN[Financial backend]
+    API --> AN[Financial analytics]
     API --> AI[AI Intelligence Service]
-
-    CONNECTOR[Data Connector Service] --> DOC
+    B[Bank statement] --> DOC
+    C[Credit card statement] --> DOC
+    CONNECTOR[Data connectors in M6] --> DOC
     CONNECTOR --> FIN
-
-    DOC --> S3[Object Storage]
-    DOC --> DOCDB[(Document Database)]
-    DOC --> KAFKA[Kafka]
-
-    KAFKA --> PROCESSOR[Document Processing Service]
-    PROCESSOR --> S3
-    PROCESSOR --> EXTRACT[(Extraction Artifacts)]
-    PROCESSOR --> KAFKA
-
-    KAFKA --> FIN
-    FIN --> FINDB[(Financial Records)]
-    FIN --> KAFKA
-
-    KAFKA --> ANALYTICS
-    ANALYTICS --> READDB[(Financial Read Models)]
-
-    KAFKA --> AI
-    AI --> VECTOR[(pgvector)]
-    AI --> FIN
-    AI --> ANALYTICS
-
-    ID --> IDDB[(Identity Database)]
+    DOC --> S3[(Private object storage)]
+    DOC --> DOCDB[(Document metadata)]
+    DOC --> K[Kafka events]
+    K --> P[Document Processing Service]
+    P -->|Authorized retrieval| S3
+    P --> E[(Versioned extraction artifacts)]
+    P -->|Publishes proposals| K
+    K -->|Delivers proposals| FIN
+    FIN --> BA[Bank Account domain]
+    FIN --> CC[Credit Card domain]
+    BA --> T[Canonical Transaction Ledger]
+    CC --> T
+    T --> R[Reconciliation]
+    T --> AN
+    R --> AN
+    AN --> READDB[(Analytics projections when needed)]
+    FIN -->|Publishes accepted records| K
+    K -->|Financial events when needed| AN
+    E -->|Authorized artifact access| I[Document indexing and retrieval]
+    I --> VECTOR[(pgvector)]
+    AI --> I
+    AI -->|Governed financial queries| AN
+    AI -->|Governed domain queries| FIN
+    ID --> IDDB[(Identity data)]
 ```
 
-The diagram represents the target logical architecture.
-
-It does not imply that every component must initially be deployed as an independent service.
+The diagram shows logical responsibilities and contract interactions. Deployment sequence and owner-specific data access are described in [Service boundaries](service-boundaries.md).
 
 ## 6.1 First deployable context
 
@@ -245,7 +217,7 @@ flowchart LR
     API -->|Identity runtime role| PG[(PostgreSQL: identity data)]
 ```
 
-As the first release grows, the Go API hosts document management, canonical transactions, credit cards, and analytics as modules. The document-processing worker exchanges events and accesses authorized source documents. The intelligence service calls governed financial APIs and uses its own retrieval index. [ADR-001](../adr/001-service-boundaries-and-deployment.md) specifies the deployment sequence and data access rules.
+As the first release grows, the Go API hosts document management, canonical transactions, credit cards, bank accounts, reconciliation, and analytics as modules. The document-processing worker exchanges events and accesses authorized source documents. The intelligence service calls governed financial APIs and uses its own retrieval index. [ADR-001](../adr/001-service-boundaries-and-deployment.md) specifies the deployment sequence and data access rules.
 
 # 7. Service Architecture
 
@@ -260,8 +232,9 @@ Responsibilities:
 - Document upload and management.
 - Processing status presentation.
 - Transaction review and correction.
-- Credit card management.
-- Financial dashboards.
+- Bank account, statement and credit card management.
+- Cross-account dashboards with explicit metric scope and coverage.
+- Reconciliation review with both entries and their source evidence.
 - AI assistant.
 - Account and integration settings.
 
@@ -272,12 +245,12 @@ Initial navigation:
 - Overview.
 - Documents.
 - Transactions.
+- Bank Accounts.
 - Credit Cards.
-- Loans.
 - AI Assistant.
 - Settings.
 
-Features that are not yet implemented should be hidden or explicitly marked unavailable.
+Hide unimplemented navigation. Add Bank Accounts in M2.2 and surface reconciliation review from Overview and Transactions in M3. See [Web application design](../product/web-design.md).
 
 The frontend must support loading, empty, error and success states.
 
@@ -309,7 +282,7 @@ The identity mechanism must support secure authentication without requiring the 
 
 **Technology:** Go.
 
-The Document Service manages the lifecycle of original financial documents.
+The Document Service manages original bank and credit card statements throughout their lifecycle.
 
 Responsibilities:
 
@@ -348,7 +321,7 @@ Object access must be tenant-authorized.
 
 Responsibilities:
 
-- Document classification.
+- Document classification and format-specific bank and card parsers.
 - PDF text extraction.
 - OCR fallback.
 - Layout and table extraction.
@@ -391,6 +364,8 @@ Responsibilities:
 - Transaction search.
 - User corrections.
 - Transaction provenance.
+- Independent account, direction, payment method and financial purpose fields.
+- Stable source identity and review of ambiguous overlaps within an account.
 
 Owned entities:
 
@@ -400,7 +375,7 @@ Owned entities:
 - TransactionSource.
 - TransactionRevision.
 
-Transactions extracted from different documents or connectors must be reconciled without creating unnecessary duplicate records.
+Deduplication prevents repeated imports of the same account entry. Distinct source entries may represent the same movement of money across accounts and are preserved for reconciliation. Legitimate repeated purchases remain distinct even when their amounts match.
 
 ## 7.6 Credit Card Domain
 
@@ -427,6 +402,14 @@ Owned entities:
 Credit card statements reference canonical transactions rather than maintaining independent authoritative transaction copies.
 
 Initially, credit card functionality may be implemented as a bounded module within a financial backend service.
+
+### Bank Account Domain
+
+Owns tenant-scoped bank account identity and statement validation, source associations, periods and opening and closing balances when available. It calls the ledger interface for accepted account-scoped entries. Identifiable debit card activity belongs to the bank account ledger. Shared account contracts start in M2.1 and accommodate bank accounts in M2.2.
+
+### Reconciliation
+
+Owns proposed and confirmed links between distinct entries for owned-account transfers, credit card repayments and, where possible, refunds. Matching uses documented evidence and confidence. Ambiguous candidates require review. Confirm, reject and unmatch actions are tenant-authorized and auditable, preserve both ledger entries and prevent duplicate settlement.
 
 ## 7.7 Loan Domain
 
@@ -481,14 +464,15 @@ They must not bypass document ownership or directly write canonical financial re
 
 Responsibilities:
 
-- Spending aggregation.
-- Cashflow summaries.
+- Consolidated spending and income, with account, method and category breakdowns.
+- Recorded cashflow, with inflows, outflows and defined handling of internal movements.
+- Coverage metadata for accounts, statement periods and unresolved classifications.
 - Category breakdowns.
 - Financial trends.
 - Credit card summaries.
 - Read-model maintenance.
 
-Analytics must derive results from accepted financial records.
+Analytics derives results from accepted financial records and effective reconciliation links through domain interfaces or owned event projections.
 
 Initially, analytics may use deterministic queries within the financial backend. A separate analytics deployment or event-driven read model will be introduced when justified.
 
@@ -519,9 +503,11 @@ It must use governed financial APIs for structured financial questions.
 |---|---|---|
 | Users, tenants, and memberships | Identity Service | Go API, M0 |
 | Original documents and metadata | Document Service | Go API, M1 |
-| Processing jobs and extraction artifacts | Document Processing Service | Python worker, M2 |
-| Canonical transactions | Transaction Service | Go API, M2 |
-| Credit card accounts and statements | Credit Card Domain | Go API, M2 |
+| Processing jobs and extraction artifacts | Document Processing Service | Python worker, M2.1 |
+| Canonical transactions | Transaction Service | Go API, M2.1, extended in M2.2 |
+| Credit card accounts and statements | Credit Card Domain | Go API, M2.1 |
+| Bank accounts and statements | Bank Account Domain | Go API, M2.2 |
+| Proposed and confirmed transaction links and match history | Reconciliation | Go API, M3 |
 | Derived financial aggregates and projections | Analytics Service | Go API, M3 |
 | Document embeddings and retrieval index | AI Intelligence Service | Python/FastAPI service, M4 |
 | Loans and EMI schedules | Loan Domain | Go API, M5 |
@@ -564,6 +550,21 @@ Accepted financial records must retain appropriate source references, including:
 - Correction history.
 
 Provenance must support investigation and correction of inaccurate financial information.
+
+## 8.4 Proposed financial data model
+
+| Entity | Responsibility |
+|---|---|
+| FinancialAccount | Common tenant-scoped account identity and type |
+| BankAccount | Bank-specific attributes |
+| CreditCardAccount | Credit limit and billing attributes |
+| PaymentInstrument | Optional identifiable instrument linked to an account |
+| FinancialStatement | Statement period and source document, with details owned by the account domain |
+| Transaction | Canonical account-scoped ledger entry |
+| TransactionSource | Source document, page or row, extraction version and import provenance |
+| TransactionLink | Reconciliation relationship, confidence and audit history |
+
+A transaction distinguishes account type, amount and currency, direction with asset/liability semantics, payment method, financial purpose, posting date, transaction date when available, merchant and category. Classification and reconciliation each have their own status, confidence and correction history. Payment methods include debit card, credit card, UPI, bank transfer, ATM, direct debit and unknown. Purposes include expense, income, transfer, liability repayment, refund, withdrawal, fee, interest and unknown. Use masked identifiers and tenant-scoped associations. Ownership of shared identity, final schema, constraints and link cardinality require [ADR-009](../adr/009-canonical-accounts-and-ledger.md) and ERD review.
 
 # 9. Core Workflows
 
@@ -634,8 +635,20 @@ Original extraction artifacts must not be silently overwritten.
 1. User requests financial information.
 2. The application validates tenant context.
 3. The relevant financial API retrieves accepted records.
-4. Deterministic calculations are performed.
-5. Results are returned with relevant dates, currency and source information.
+4. Deterministic calculations apply documented metric, date range, currency, timezone and rounding semantics.
+5. Results include sources, represented accounts and periods, missing coverage and unresolved classifications.
+
+### Spending and cashflow semantics
+
+- Confirmed internal transfers between owned accounts are excluded from consolidated income and spending. Both entries remain inspectable.
+- Identified credit card repayments reduce bank cash and settle card liability without counting as another purchase. A card purchase of INR 5,000, debit card groceries of INR 2,000 and UPI dining of INR 1,000 yield INR 8,000 in spending. An INR 5,000 bill repayment appears in cashflow, and INR 150,000 salary appears as income.
+- ATM withdrawals affect bank cashflow. Cash spending may be unobserved.
+- Link refunds to original purchases where possible. Document how dates and windows affect refunded spending before exposing the aggregate.
+- Keep ambiguous entries reviewable. Do not silently confirm transfers or invent payment methods. Spending, income, cashflow, balances and liabilities are distinct. Partial coverage limits what can be said about savings or current liabilities.
+
+### Reconciliation review
+
+Present both legitimate entries, their source locations and reasons for the suggested match. Validate tenant scope, candidate eligibility and existing settlements before persisting a decision. Record match, rejection or unmatch history, and refresh affected read models without changing imported source entries.
 
 ## 9.5 AI Question Workflow
 
@@ -645,7 +658,7 @@ Original extraction artifacts must not be silently overwritten.
 4. Document-related questions invoke tenant-scoped retrieval.
 5. Retrieved information is supplied to the model.
 6. The model generates a grounded response.
-7. The response includes supporting references where applicable.
+7. The response includes supporting references and the accounts and periods covered, including relevant gaps.
 8. Insufficient information results in an explicit limitation or abstention.
 
 # 10. Event-Driven Architecture
@@ -667,6 +680,7 @@ Proposed events:
 - TransactionCreated.
 - TransactionUpdated.
 - CreditCardStatementAccepted.
+- Proposed domain events for bank statement acceptance and reconciliation decisions, with ownership and schemas subject to review.
 - FinancialDataDeleted.
 
 Event names and schemas must be finalised before implementation.
@@ -794,7 +808,7 @@ Example tools:
 - get_loan_summary
 - simulate_loan_prepayment
 
-Tools must expose bounded, validated parameters.
+Tools expose bounded, validated account, date and payment-method filters where applicable. Cross-account financial results use deterministic domain APIs and return coverage metadata and provenance.
 
 The model must not have unrestricted SQL access.
 
@@ -843,7 +857,8 @@ Financial information must be treated as sensitive throughout its lifecycle.
 - Restrict object access through authorized application operations.
 - Store secrets outside source control.
 - Redact sensitive information from logs.
-- Minimise stored personal information.
+- Minimise stored personal information and any financial details included in logs, events and AI context.
+- Use masked identifiers for bank and card account association. Never store full account/card numbers, CVVs, OTPs or banking credentials.
 
 ## 12.3 Upload Security
 
@@ -903,7 +918,9 @@ Proposed resource groups:
 | /api/v1/documents | Document lifecycle |
 | /api/v1/processing-jobs | Processing status |
 | /api/v1/transactions | Financial transactions |
+| /api/v1/bank-accounts | Bank accounts and statement information |
 | /api/v1/credit-cards | Credit card accounts |
+| /api/v1/reconciliation | Candidate links and review decisions |
 | /api/v1/statements | Financial statements |
 | /api/v1/analytics | Financial summaries |
 | /api/v1/assistant | AI interaction |
@@ -1007,7 +1024,10 @@ Examples:
 
 - Register and access dashboard.
 - Upload and download a document.
-- Upload a statement and review extracted transactions.
+- Upload synthetic statements in both supported formats, correct records and inspect provenance.
+- Repeat imports and retry a worker without duplicating entries. Retain distinct purchases of equal amounts.
+- Review ambiguous transfers and repayments, confirm or undo a match, and verify adjusted summaries.
+- Verify the INR 8,000 spending example, refunds, ATM withdrawals, unknown methods and incomplete coverage.
 - View deterministic financial summaries.
 - Ask an AI question and inspect supporting evidence.
 
@@ -1015,7 +1035,7 @@ Examples:
 
 Cover:
 
-- Cross-tenant access.
+- Cross-tenant access, including source evidence, account data and reconciliation links.
 - Invalid authentication.
 - Malicious uploads.
 - Unauthorized object access.
@@ -1183,7 +1203,7 @@ Exit criteria:
 - Original documents are stored durably.
 - Upload and cleanup failure paths are tested.
 
-## M2 — Financial Document Processing
+## M2.1 — Credit Card Processing
 
 **Product outcome:** Users can upload a credit card statement and review extracted transactions.
 
@@ -1197,7 +1217,7 @@ Deliverables:
 - OCR fallback where required.
 - Initial credit card statement parser.
 - Extraction artifact model.
-- Canonical transaction model.
+- Bank-compatible shared account and canonical transaction contracts.
 - Credit card statement model.
 - Extraction validation.
 - Transaction review and correction interface.
@@ -1215,9 +1235,17 @@ Exit criteria:
 - Financial records retain source provenance.
 - End-to-end processing tests pass.
 
-## M3 — Financial Dashboard
+## M2.2 — Bank Account Processing
 
-**Product outcome:** Users can understand spending and credit card obligations.
+**Product outcome:** Users can upload and review a supported bank statement and see its associated account and ledger entries.
+
+Deliver account and statement management, a format-specific bank parser on the shared worker, bank-specific statement validation, idempotent ledger acceptance, payment-method and purpose visibility, and review and correction with provenance.
+
+Exit criteria include one documented bank format, tenant-scoped records, unknown classifications when evidence is missing, opening and closing balance validation where available, and repeat-import and correction tests. M2.1 can ship independently.
+
+## M3 — Unified Financial Dashboard
+
+**Product outcome:** Users can understand spending, income, cashflow and credit card obligations across covered accounts, and review ambiguous matches.
 
 Deliverables:
 
@@ -1225,7 +1253,9 @@ Deliverables:
 - Merchant normalisation.
 - Transaction categorisation.
 - Spending aggregation.
-- Monthly spending summaries.
+- Monthly spending, income and cashflow summaries with date and account filters.
+- Account and payment-method breakdowns, with incomplete coverage and unresolved classifications disclosed.
+- Internal transfer and card repayment reconciliation, with auditable manual decisions.
 - Category breakdowns.
 - Statement balances.
 - Payment due dates.
@@ -1238,10 +1268,11 @@ Exit criteria:
 - Monetary calculations are deterministic.
 - Users can filter and inspect transactions.
 - Dashboard values have explicit date and currency semantics.
+- Both statement types contribute accepted records. Confirmed transfers and card repayments are excluded from consolidated spending and ambiguous matches can be reviewed.
 
-## M4 — Financial Intelligence
+## M4 — AI Financial Intelligence
 
-**Product outcome:** Users can ask grounded questions about their financial information.
+**Product outcome:** Users can ask grounded cross-account questions and inspect sources and coverage.
 
 Deliverables:
 
@@ -1259,13 +1290,13 @@ Deliverables:
 
 Exit criteria:
 
-- Structured financial questions use governed tools.
+- Cross-account financial questions use governed deterministic tools.
 - Document questions include supporting evidence where available.
 - Unsupported questions receive appropriate abstention.
 - Retrieval respects tenant boundaries.
 - AI evaluation results are reproducible.
 
-Completion of M4 constitutes the first public MVP.
+Completion of M4 constitutes the first public MVP. The [product roadmap](../product/roadmap.md) tracks each release slice.
 
 ## M5 — Financial Expansion
 
@@ -1273,13 +1304,12 @@ Completion of M4 constitutes the first public MVP.
 
 Deliverables:
 
-- Bank statement processing.
 - CSV transaction import.
 - Loan management.
 - EMI tracking.
 - Amortisation schedules.
 - Prepayment simulation.
-- Payment reconciliation.
+- Loan payment reconciliation.
 - Expanded financial dashboards.
 
 Exit criteria:
@@ -1319,23 +1349,27 @@ The following represents product release sequencing:
 flowchart TD
     M0[M0: Application Foundation]
     M1[M1: Document Management]
-    M2[M2: Financial Document Processing]
+    CARD[M2.1 Credit Card Processing]
+    BANK[M2.2 Bank Account Processing]
     M3[M3: Financial Dashboard]
     M4[M4: Financial Intelligence]
     M5[M5: Financial Expansion]
     M6[M6: Automated Ingestion]
 
     M0 --> M1
-    M1 --> M2
-    M2 --> M3
+    M1 --> CARD
+    M1 --> BANK
+    CARD -->|Shared account and ledger contracts| BANK
+    CARD --> M3
+    BANK --> M3
     M3 --> M4
-    M2 --> M5
+    M4 --> M5
     M1 --> M6
 
     M4 --> MVP[First Public MVP]
 ```
 
-The roadmap is not a strict dependency chain.
+The arrows show release outcomes and shared contracts. Teams can work against agreed interfaces before all dependencies are deployed. M4 needs governed financial query APIs and usable extraction artifacts.
 
 Examples of parallel development:
 
@@ -1413,11 +1447,11 @@ The following decisions require explicit ADRs.
 | ADR-005 | Initial hosting and deployment platform | M0 |
 | ADR-006 | Document storage and upload strategy | M1 |
 | ADR-007 | Document lifecycle and deletion semantics | M1 |
-| ADR-008 | Kafka topology and event contracts | M2 |
-| ADR-009 | Canonical transaction ownership and deduplication | M2 |
-| ADR-010 | Extraction acceptance and domain-event ownership | M2 |
-| ADR-011 | Financial calculation and monetary representation | M2 |
-| ADR-012 | Financial analytics and read-model strategy | M3 |
+| ADR-008 | Kafka topology and event contracts | M2.1 |
+| [ADR-009](../adr/009-canonical-accounts-and-ledger.md) | Canonical account and ledger ownership, deduplication and linkage contracts | M2.1 |
+| ADR-010 | Extraction acceptance and domain-event ownership for bank and card statements | M2.1–M2.2 |
+| ADR-011 | Financial calculation and monetary representation | M2.1 |
+| ADR-012 | Unified analytics, reconciliation and read-model semantics | M3 |
 | ADR-013 | Governed AI financial tools | M4 |
 | ADR-014 | Embedding and retrieval strategy | M4 |
 | ADR-015 | LLM provider and financial data handling | M4 |
@@ -1450,15 +1484,17 @@ The following implementation details remain unresolved:
 2. Initial cloud hosting platform.
 3. Initial physical service deployment boundaries.
 4. PostgreSQL database and schema isolation approach.
-5. First supported credit card statement format.
+5. First supported bank and credit card institutions and statement formats.
 6. Handling of password-protected statements.
 7. Document extraction libraries and OCR provider.
 8. Initial LLM and embedding model providers.
-9. Financial record deduplication rules.
+9. Account identity, masked identifier matching, canonical schema, link cardinality, statement validation and overlap/deduplication rules.
 10. User correction and audit history semantics.
 11. Retention and deletion propagation policies.
 12. Initial performance and availability objectives.
 13. Monthly infrastructure and AI usage budget.
+14. Reconciliation confidence thresholds and review policies.
+15. Refund recognition, cashflow, currency and savings-rate semantics.
 
 Decisions should be resolved before their corresponding implementation milestones, rather than blocking unrelated development.
 
@@ -1469,18 +1505,12 @@ The next development objective is M0.
 Implementation sequence:
 
 1. Finalise M0 architecture decisions.
-2. Establish repository conventions.
-3. Commit the SDR and product roadmap.
-4. Create AGENTS.md.
-5. Configure local PostgreSQL infrastructure.
-6. Scaffold the Go backend.
-7. Scaffold the Next.js frontend.
-8. Implement identity and tenant models.
-9. Implement authentication and authorization.
-10. Build the authenticated application shell.
-11. Configure CI.
-12. Deploy the initial application.
-13. Verify the complete authentication workflow.
+2. Configure local PostgreSQL infrastructure.
+3. Scaffold the Go backend and Next.js frontend.
+4. Implement identity, tenancy, authentication and authorization.
+5. Build the authenticated application shell.
+6. Configure CI and deploy the initial application.
+7. Verify the complete authentication workflow.
 
 No document processing, Kafka infrastructure, vector indexing or AI functionality is required to complete M0.
 
@@ -1490,6 +1520,7 @@ No document processing, Kafka infrastructure, vector indexing or AI functionalit
 |---|---|
 | 0.1 | Initial architecture-focused system design |
 | 0.2 | Approved technology stack, vertical-slice delivery, early frontend development, credit card MVP, progressive infrastructure adoption and revised implementation milestones |
+| 0.3 | Bank and credit card statements, common account and ledger contracts, cross-account reconciliation, unified dashboard and grounded financial intelligence |
 
 ---
 

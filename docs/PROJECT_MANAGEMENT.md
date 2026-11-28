@@ -27,10 +27,10 @@ GitHub issue references in epic descriptions act as the initial parent/child ind
 | [#14 Identity, tenancy, and security foundation](https://github.com/sandeep-raj-saimon/FinSight/issues/14) | Identity, auth, tenant isolation, data protection |
 | [#19 Document management and upload lifecycle](https://github.com/sandeep-raj-saimon/FinSight/issues/19) | Original documents, object storage, upload/download/delete |
 | [#63 Asynchronous processing and observability](https://github.com/sandeep-raj-saimon/FinSight/issues/63) | Event contracts, outbox, workers, retries, tracing |
-| [#40 Financial domain and canonical transaction ledger](https://github.com/sandeep-raj-saimon/FinSight/issues/40) | Transactions, statements, loans, reconciliation, calculations |
+| [#40 Financial domain and canonical transaction ledger](https://github.com/sandeep-raj-saimon/FinSight/issues/40) | Shared ledger, bank and card statements, reconciliation, loans, calculations |
 | [#41 Data connectors and ingestion workflows](https://github.com/sandeep-raj-saimon/FinSight/issues/41) | CSV, Gmail, SMS feasibility, Account Aggregator evaluation |
 | [#42 AI intelligence and grounded financial assistant](https://github.com/sandeep-raj-saimon/FinSight/issues/42) | Extraction, embeddings, retrieval, governed queries, citations |
-| [#43 Analytics and user experience](https://github.com/sandeep-raj-saimon/FinSight/issues/43) | Read models, dashboard, document and transaction UX |
+| [#43 Analytics and user experience](https://github.com/sandeep-raj-saimon/FinSight/issues/43) | Unified dashboard, document and account UX, transaction and reconciliation review |
 | [#44 Quality, reliability, and production readiness](https://github.com/sandeep-raj-saimon/FinSight/issues/44) | E2E, load tests, security, deployment, backup/restore |
 
 ## GitHub Projects board configuration
@@ -52,29 +52,15 @@ Recommended fields:
 | Priority | Single select | P0, P1, P2, P3 |
 | Workstream | Single select | Architecture, Foundation, Identity, Documents, Processing, Finance, Ingestion, AI, Analytics/UI, Reliability |
 | Estimate | Number | Relative effort points: 1, 2, 3, 5, 8 |
-| Phase | Single select | M0 Design, M1 Foundation, M2 Document vertical slice, M3 Financial data, M4 AI assistant, M5 Hardening |
+| Phase | Single select | M0, M1, M2.1, M2.2, M3, M4, M5, M6 (proposed board values) |
 
 Use labels for issue type and technical area, not as a replacement for Status/Priority fields. Suggested issue-type labels: `type:epic`, `type:task`, `type:bug`, `type:spike`, `type:documentation`. Suggested priority labels only if you prefer labels instead of the Priority field.
 
-## Delivery phases
+## Delivery milestones
 
-### M0 — Architecture review
-Resolve the architecture ADRs before implementation: service boundaries, canonical transaction ownership, extraction acceptance, messaging, and governed AI data access.
+Use the [product roadmap](product/roadmap.md) for release outcomes and exit criteria. M0 delivers the authenticated shell, M1 the document lifecycle, M2.1 credit card processing and M2.2 bank account processing. M3 delivers unified analytics and reconciliation, and M4 delivers the grounded assistant and completes the first public MVP. M5 covers financial expansion and M6 covers automated ingestion.
 
-### M1 — Repository and platform foundation
-Establish repository conventions, AGENTS.md, local dependencies, configuration, CI, identity, tenant isolation, and security baseline.
-
-### M2 — First vertical slice: document lifecycle
-Implement secure upload, object storage, metadata, retrieval/download, deletion, event publication, worker state, and observability. Demonstrate one uploaded document end-to-end before adding broad integrations.
-
-### M3 — Financial data foundation
-Add canonical transactions, CSV import, card statement and loan models, idempotency, reconciliation, and deterministic calculations.
-
-### M4 — AI intelligence
-Add extraction artefacts, document classification, chunking, embeddings, tenant-scoped retrieval, governed financial query tools, citations, and evaluation.
-
-### M5 — Product and production hardening
-Complete dashboard/transaction UX, analytics, security checks, E2E/load tests, deployment, backup/restore, and demo runbooks.
+Use issue bodies to record the product milestone when native milestone or Project fields are unavailable. Keep epic checklists aligned with the issue bodies. Record provisional priority and estimate for new tasks. Set native Board fields after verifying the project schema and permissions.
 
 ## Issue quality bar
 

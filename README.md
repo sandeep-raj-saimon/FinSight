@@ -1,17 +1,17 @@
 # FinSight
 
-FinSight is a personal finance platform that turns statements into records you can verify and answers you can trace back to the evidence. It starts with credit cards so you can see where your money went, what you owe, and when your next payment is due.
+FinSight is a personal finance platform that turns statements into records you can verify and answers you can trace back to the evidence. The first public MVP covers bank and credit card statements so you can see spending, cashflow and card obligations across recorded accounts.
 
 ## First release
 
-The first public release is designed around a credit card statement workflow.
+The first public release supports one bank statement format and one credit card statement format.
 
-1. **Upload a statement.** Sign in, manage uploaded statements, and track their processing status.
-2. **Review your transactions.** Check extracted details against the original statement and correct mistakes.
-3. **Understand your spending.** See monthly totals by category, statement balances, and payment due dates.
-4. **Ask a question.** Ask “How much did I spend on food last month?” and inspect the records or source documents supporting the answer.
+1. **Upload a statement.** Sign in, manage uploaded statements, and track processing.
+2. **Review your records.** Correct extracted fields against their sources and review ambiguous transfers or repayments.
+3. **Understand activity across accounts.** See spending, income, cashflow, available balances and card due dates, with coverage gaps shown.
+4. **Ask a question.** Ask “How much did I spend last month across my accounts?” and inspect the records and documents supporting the answer.
 
-The longer-term roadmap includes bank accounts, loans, EMIs, and loan prepayment scenarios.
+The longer-term roadmap includes loans, EMIs, loan prepayment scenarios and automated ingestion.
 
 ## How FinSight keeps answers grounded
 
@@ -39,3 +39,4 @@ Use lowercase kebab-case for service directories and shared package names. Name 
 
 - [System Design Review](docs/architecture/system-design.md) covers architecture, data ownership, security, and the product roadmap.
 - [Project management guide](docs/PROJECT_MANAGEMENT.md) describes how work is organised into issues, epics, and pull requests.
+- [Product requirements](docs/product/requirements.md), [roadmap](docs/product/roadmap.md) and [web application design](docs/product/web-design.md).
