@@ -1,10 +1,10 @@
 # FinSight — System Design Review (SDR)
 
-**Version:** 0.3  
-**Date:** 28 November 2026  
-**Status:** Product scope approved. Detailed implementation decisions remain subject to review.  
-**Project:** FinSight  
-**Repository:** github.com/sandeep-raj-saimon/FinSight
+- **Version:** 0.3
+- **Date:** 28 November 2026
+- **Status:** Product scope approved. Detailed implementation decisions remain subject to review.
+- **Project:** FinSight
+- **Repository:** github.com/sandeep-raj-saimon/FinSight
 
 ---
 
