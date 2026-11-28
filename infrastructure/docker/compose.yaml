@@ -5,9 +5,9 @@ services:
     image: postgres:17
     environment:
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
-      POSTGRES_DB: ${FINSIGHT_POSTGRES_DB:-finsight}
-      POSTGRES_USER: ${FINSIGHT_POSTGRES_USER:-finsight}
-      POSTGRES_PASSWORD: ${FINSIGHT_POSTGRES_PASSWORD:-finsight-local-only}
+      POSTGRES_DB: ${FINSIGHT_POSTGRES_DB:?set the local bootstrap database name}
+      POSTGRES_USER: ${FINSIGHT_POSTGRES_USER:?set the local bootstrap username}
+      POSTGRES_PASSWORD: ${FINSIGHT_POSTGRES_PASSWORD:?set the local bootstrap password}
     ports:
       - "127.0.0.1:${FINSIGHT_POSTGRES_PORT:-5432}:5432"
     volumes:

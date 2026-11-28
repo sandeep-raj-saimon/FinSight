@@ -29,10 +29,19 @@ Start Docker and run these commands from the repository root.
 
 ```sh
 cd infrastructure/docker
+test -e .env || cp .env.example .env
 docker compose up --wait
 ```
 
 See the [local PostgreSQL guide](infrastructure/docker/README.md) for connection settings, shutdown and the persistence smoke test.
+
+## Configuration and secrets
+
+Each component documents its configuration variables, required settings and safe defaults alongside its code. Use a component-local `.env.example` with synthetic values for local development. Git ignores `.env` and `.env.*` files other than `.env.example`. Keep credentials and sensitive financial data out of committed examples, fixtures and source files.
+
+CI uses synthetic credentials scoped to its test databases and dependencies. Deployed development and production environments supply their own settings and inject secrets at runtime from their secret store. Scope credentials to the component and environment that use them. Keep server-side secrets out of client bundles, build artifacts, logs and telemetry.
+
+Components validate required settings before serving requests or starting work and exit with a clear error when settings are missing or invalid. Error messages identify the setting and the problem without exposing its value or dumping the environment. Local PostgreSQL applies required-setting validation when Docker Compose loads its configuration.
 
 ## Repository layout
 
