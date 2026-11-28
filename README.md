@@ -19,9 +19,21 @@ Extracted data is validated before it becomes part of the financial ledger. Reco
 
 ## Project status
 
-FinSight is in the design and planning stage. This repository currently contains the system design and project management documentation. The application and local setup are planned as part of the foundation milestone.
+FinSight is building its application foundation. The repository contains the monorepo structure, system design, and project management documentation. The application and local development setup are scheduled for this milestone.
 
 The planned stack uses Next.js and TypeScript for the web app, Go for core services, Python and FastAPI for document processing and AI, and PostgreSQL for application data. S3-compatible storage, Kafka, and pgvector are introduced as document management, asynchronous processing, and retrieval come online.
+
+## Repository layout
+
+| Directory | Contents |
+|---|---|
+| [`apps/`](apps/README.md) | User-facing applications, starting with the Next.js app in `apps/web`. |
+| [`services/`](services/README.md) | Backend services and domain modules, including their data access code, migrations, and tests. |
+| [`packages/`](packages/README.md) | Versioned API and event contracts and reusable code shared by multiple components. |
+| [`infrastructure/`](infrastructure/README.md) | Docker Compose configuration for local dependencies and Terraform for deployed environments. |
+| [`docs/`](docs/) | Architecture, decision records, project management, and operational documentation. |
+
+Use lowercase kebab-case for service directories and shared package names. Name services after their business capability and packages after the contract or behavior they share. Follow the language's conventions for imports and source packages. Add component directories when they have code, contracts, or configuration to own.
 
 ## Project documentation
 

@@ -1031,6 +1031,8 @@ Unsupported scalability claims must not be made.
 
 # 17. Repository Structure
 
+The [repository layout](../../README.md#repository-layout) describes the top-level directories and conventions. The tree below shows how the monorepo can grow as features are implemented.
+
 ```text
 FinSight/
 ├── AGENTS.md
