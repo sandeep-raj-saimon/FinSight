@@ -23,6 +23,14 @@ func TestPostgreSQLSessionLifecycle(t *testing.T) {
 		t.Fatal("create test connection pool")
 	}
 	defer pool.Close()
+	fixturePool := pool
+	if fixtureDSN := os.Getenv("FINSIGHT_IDENTITY_TEST_FIXTURE_DATABASE_URL"); fixtureDSN != "" {
+		fixturePool, err = pgxpool.New(ctx, fixtureDSN)
+		if err != nil {
+			t.Fatal("create fixture connection pool")
+		}
+		defer fixturePool.Close()
+	}
 	store := NewStore(pool)
 	issuer := "https://identity-test.invalid/"
 	subject := fmt.Sprintf("auth0|test-%d", time.Now().UnixNano())
@@ -57,7 +65,7 @@ func TestPostgreSQLSessionLifecycle(t *testing.T) {
 	if err != nil || other.User.ID == result.User.ID || other.Workspace.ID == result.Workspace.ID {
 		t.Fatalf("second identity did not get a separate workspace: %+v, %v", other, err)
 	}
-	if _, err := pool.Exec(ctx, "UPDATE identity.memberships SET status = 'revoked' WHERE user_id = $1", result.User.ID); err != nil {
+	if _, err := fixturePool.Exec(ctx, "UPDATE identity.memberships SET status = 'revoked' WHERE user_id = $1", result.User.ID); err != nil {
 		t.Fatalf("revoke test membership: %v", err)
 	}
 	if _, err := store.Lookup(ctx, issuer, subject); !errors.Is(err, ErrAccessDenied) {
@@ -79,7 +87,7 @@ func TestPostgreSQLSessionLifecycle(t *testing.T) {
 			if err != nil {
 				t.Fatalf("provision synthetic session: %v", err)
 			}
-			if _, err := pool.Exec(ctx, inactive.query, fixture.User.ID); err != nil {
+			if _, err := fixturePool.Exec(ctx, inactive.query, fixture.User.ID); err != nil {
 				t.Fatalf("make synthetic session inactive: %v", err)
 			}
 			if _, err := store.Lookup(ctx, issuer, testSubject); !errors.Is(err, ErrAccessDenied) {

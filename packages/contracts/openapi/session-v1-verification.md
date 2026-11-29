@@ -15,6 +15,8 @@ Use synthetic identities and the [OpenAPI examples](session-v1.yaml). The follow
 | Disabled user, archived workspace or revoked membership | Both endpoints return `403 ACCESS_DENIED`. Bootstrap never restores revoked access or returns workspace identifiers. |
 | Two distinct identities with the same profile email | Separate users, workspaces and memberships. |
 | Tenant, user or role values supplied by the caller | Bootstrap returns `400` for an unexpected body. Caller-supplied headers or parameters confer no access and never alter session workspace resolution. |
+| Resource belongs to a different workspace | The owning lookup scopes the resource by the verified workspace. A missing resource and a resource owned by another workspace produce the same `404`. |
+| Authorization failure telemetry | Correlate the denial with its server-generated `X-Request-ID`. Logs include the fixed failure classification and omit token, raw URL, and resource data. |
 | Dependency outage | Return `503 SERVICE_UNAVAILABLE` when a required dependency is temporarily unavailable. Disclose no internal detail and permit safe bootstrap retry. |
 | Browser happy path | Sign in through Auth0, provision the workspace, arrive at the authenticated empty dashboard, and sign out. A protected navigation after sign-out returns to the signed-out screen. Replaying the old cookie fails. |
 | Browser session expiry and token forwarding | Refresh an API token server-side while the web session permits it. Return to sign-in if authorization expires and refresh fails. Verify browser JavaScript, responses and logs expose no provider tokens. |

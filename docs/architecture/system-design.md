@@ -1444,7 +1444,7 @@ The following decisions require explicit ADRs.
 |---|---|---|
 | [ADR-001](../adr/001-service-boundaries-and-deployment.md) | Initial service boundaries and deployment strategy | M0 |
 | [ADR-002](../adr/002-authentication-and-session-management.md) | Auth0 sign-in and FinSight session management | M0 |
-| ADR-003 | Tenant isolation and database ownership | M0 |
+| [ADR-003](../adr/003-tenant-isolation-and-database-ownership.md) | Tenant isolation and database ownership | M0 |
 | ADR-004 | Repository and API conventions | M0 |
 | ADR-005 | Initial hosting and deployment platform | M0 |
 | ADR-006 | Document storage and upload strategy | M1 |

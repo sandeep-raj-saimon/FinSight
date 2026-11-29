@@ -60,6 +60,10 @@ components:
       schema:
         type: string
         const: no-store
+    AuthorizationRequestID:
+      description: Opaque server-generated correlation identifier for recorded authorization failures.
+      schema:
+        type: string
   schemas:
     Session:
       type: object
@@ -156,6 +160,8 @@ components:
       headers:
         Cache-Control:
           $ref: '#/components/headers/NoStore'
+        X-Request-ID:
+          $ref: '#/components/headers/AuthorizationRequestID'
         WWW-Authenticate:
           description: Bearer challenge. Missing credentials receive Bearer. Invalid or expired credentials include invalid_token.
           required: true
@@ -180,6 +186,8 @@ components:
       headers:
         Cache-Control:
           $ref: '#/components/headers/NoStore'
+        X-Request-ID:
+          $ref: '#/components/headers/AuthorizationRequestID'
         WWW-Authenticate:
           description: For insufficient scope, include Bearer error="insufficient_scope".
           schema:
@@ -203,6 +211,8 @@ components:
       headers:
         Cache-Control:
           $ref: '#/components/headers/NoStore'
+        X-Request-ID:
+          $ref: '#/components/headers/AuthorizationRequestID'
       content:
         application/json:
           schema:
@@ -215,6 +225,8 @@ components:
       headers:
         Cache-Control:
           $ref: '#/components/headers/NoStore'
+        X-Request-ID:
+          $ref: '#/components/headers/AuthorizationRequestID'
       content:
         application/json:
           schema:

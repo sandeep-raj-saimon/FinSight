@@ -56,26 +56,26 @@ jobs:
       - name: Test local PostgreSQL startup and persistence
         run: sh infrastructure/docker/test-postgres.sh
 
-      - name: Apply and test the Identity schema
+      - name: Provision and test the M0 database roles
         env:
           IDENTITY_CONTAINER: ${{ job.services.identity.id }}
         run: |
-          for sql_file in services/identity/migrations/0001_create_identity.sql services/identity/tests/schema.sql; do
+          psql_ci() {
             docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
-              -U finsight_identity_ci -d finsight_identity_ci < "$sql_file"
+              -U finsight_identity_ci -d finsight_identity_ci "$@"
+          }
+          psql_ci < infrastructure/docker/provision-m0-roles.sql
+          for migration in services/identity/migrations/*.sql; do
+            psql_ci -c 'SET ROLE finsight_identity_owner' -f - < "$migration"
           done
-
-      - name: Prepare the web session test role
-        env:
-          IDENTITY_CONTAINER: ${{ job.services.identity.id }}
-        run: |
-          docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
-            -U finsight_identity_ci -d finsight_identity_ci < apps/web/migrations/0001_create_web_sessions.sql
-          docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
-            -U finsight_identity_ci -d finsight_identity_ci <<'SQL'
-          CREATE ROLE finsight_web_ci LOGIN PASSWORD 'synthetic-web-ci-only';
-          GRANT USAGE ON SCHEMA web_sessions TO finsight_web_ci;
-          GRANT SELECT, INSERT, UPDATE, DELETE ON web_sessions.sessions TO finsight_web_ci;
+          for migration in apps/web/migrations/*.sql; do
+            psql_ci -c 'SET ROLE finsight_web_owner' -f - < "$migration"
+          done
+          psql_ci < services/identity/tests/schema.sql
+          psql_ci < infrastructure/docker/test-m0-roles.sql
+          psql_ci <<'SQL'
+          ALTER ROLE finsight_identity_runtime PASSWORD 'synthetic-identity-ci-only';
+          ALTER ROLE finsight_web_runtime PASSWORD 'synthetic-web-ci-only';
           SQL
 
       - name: Set up Go
@@ -87,7 +87,8 @@ jobs:
       - name: Check and build the Go API
         working-directory: services/identity
         env:
-          FINSIGHT_IDENTITY_TEST_DATABASE_URL: postgres://finsight_identity_ci:synthetic-ci-only@127.0.0.1:${{ job.services.identity.ports['5432'] }}/finsight_identity_ci?sslmode=disable
+          FINSIGHT_IDENTITY_TEST_DATABASE_URL: postgres://finsight_identity_runtime:synthetic-identity-ci-only@127.0.0.1:${{ job.services.identity.ports['5432'] }}/finsight_identity_ci?sslmode=disable
+          FINSIGHT_IDENTITY_TEST_FIXTURE_DATABASE_URL: postgres://finsight_identity_ci:synthetic-ci-only@127.0.0.1:${{ job.services.identity.ports['5432'] }}/finsight_identity_ci?sslmode=disable
         run: |
           unformatted=$(gofmt -l .)
           if [ -n "$unformatted" ]; then
@@ -109,7 +110,7 @@ jobs:
         working-directory: apps/web
         env:
           NEXT_TELEMETRY_DISABLED: '1'
-          FINSIGHT_WEB_TEST_DATABASE_URL: postgres://finsight_web_ci:synthetic-web-ci-only@127.0.0.1:${{ job.services.identity.ports['5432'] }}/finsight_identity_ci?sslmode=disable
+          FINSIGHT_WEB_TEST_DATABASE_URL: postgres://finsight_web_runtime:synthetic-web-ci-only@127.0.0.1:${{ job.services.identity.ports['5432'] }}/finsight_identity_ci?sslmode=disable
         run: |
           npm ci
           npm test
