@@ -840,6 +840,8 @@ Evaluation datasets must use synthetic or appropriately authorized data.
 
 Financial information must be treated as sensitive throughout its lifecycle.
 
+The [financial data handling baseline](../security/financial-data-handling.md) describes the controls and verification required as each milestone introduces sensitive data.
+
 ## 12.1 Authentication and Authorization
 
 - Validate authentication on protected endpoints.
