@@ -19,7 +19,7 @@ Extracted data is validated before it becomes part of the financial ledger. Reco
 
 ## Project status
 
-FinSight is building its application foundation. The repository contains the system design, project management documentation, and a local PostgreSQL setup.
+FinSight is building its application foundation. The Go identity API and Next.js web app support account access and a personal workspace. Hosted sign-in requires a nonproduction Auth0 configuration for local verification.
 
 The planned stack uses Next.js and TypeScript for the web app, Go for core services, Python and FastAPI for document processing and AI, and PostgreSQL for application data. S3-compatible storage, Kafka, and pgvector are introduced as document management, asynchronous processing, and retrieval come online.
 
@@ -34,6 +34,8 @@ docker compose up --wait
 ```
 
 See the [local PostgreSQL guide](infrastructure/docker/README.md) for connection settings, shutdown and the persistence smoke test.
+
+Apply the owner-specific migrations and start both applications using the [Go identity API guide](services/identity/README.md) and the [Next.js setup guide](apps/web/README.md). The web app calls the Go API with an Auth0 access token from the server-side session.
 
 ## Configuration and secrets
 
@@ -57,9 +59,7 @@ Use lowercase kebab-case for service directories and shared package names. Name 
 
 ## Pull request checks
 
-The [CI workflow](.github/workflows/ci.yml) runs **M0 checks** on pull requests. It checks diff whitespace and shell syntax, validates the Compose configuration, tests PostgreSQL startup and persistence, applies and tests the identity schema on PostgreSQL 17, and lints and bundles the session OpenAPI contract. A failing step fails the job.
-
-Add language-specific formatting, linting, tests, and build commands to CI as the Go API and Next.js app land. The M0 checks currently build the shared API contract bundle.
+The [CI workflow](.github/workflows/ci.yml) runs **M0 checks** on pull requests. It checks diff whitespace and shell syntax, validates the Compose configuration, tests PostgreSQL startup and persistence, and applies and tests the identity schema on PostgreSQL 17. CI also checks formatting, runs tests, and builds the Go API, tests and builds the Next.js app, and lints and bundles the session OpenAPI contract.
 
 ## Project documentation
 
