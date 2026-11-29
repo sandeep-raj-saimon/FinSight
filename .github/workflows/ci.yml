@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  m0-checks:
+    name: M0 checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      REDOCLY_IMAGE: redocly/cli:2.84.0@sha256:235e87e26283b6b5f7899a82dc31417998273c550eb3eff832af800593aceadc
+    services:
+      identity:
+        image: postgres:17
+        env:
+          POSTGRES_DB: finsight_identity_ci
+          POSTGRES_USER: finsight_identity_ci
+          POSTGRES_PASSWORD: synthetic-ci-only
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U finsight_identity_ci -d finsight_identity_ci"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check whitespace and shell syntax
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --check "$BASE_SHA...$HEAD_SHA"
+          for script in infrastructure/docker/*.sh; do
+            sh -n "$script"
+          done
+
+      - name: Validate local PostgreSQL Compose configuration
+        working-directory: infrastructure/docker
+        run: docker compose --env-file .env.example config --quiet
+
+      - name: Test local PostgreSQL startup and persistence
+        run: sh infrastructure/docker/test-postgres.sh
+
+      - name: Apply and test the Identity schema
+        env:
+          IDENTITY_CONTAINER: ${{ job.services.identity.id }}
+        run: |
+          for sql_file in services/identity/migrations/0001_create_identity.sql services/identity/tests/schema.sql; do
+            docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
+              -U finsight_identity_ci -d finsight_identity_ci < "$sql_file"
+          done
+
+      - name: Lint and bundle the session OpenAPI contract
+        run: |
+          # The internal API draft has no environment-specific server URL.
+          docker run --rm --network none -v "$PWD/packages/contracts:/spec:ro" "$REDOCLY_IMAGE" \
+            lint --extends minimal --skip-rule no-empty-servers /spec/openapi/session-v1.yaml
+          docker run --rm --network none -v "$PWD/packages/contracts:/spec:ro" "$REDOCLY_IMAGE" \
+            bundle /spec/openapi/session-v1.yaml --output /tmp/session-v1.json
