@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/sandeep-raj-saimon/FinSight/services/identity/internal/authn"
+	"github.com/sandeep-raj-saimon/FinSight/services/identity/internal/health"
 	"github.com/sandeep-raj-saimon/FinSight/services/identity/internal/session"
 )
 
@@ -71,9 +72,10 @@ func run(ctx context.Context) error {
 		return errors.New("the identity database is unavailable")
 	}
 
+	store := session.NewStore(pool)
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           session.Handler(auth, session.NewStore(pool)),
+		Handler:           health.WithProbes(session.Handler(auth, store), store.Ready),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      12 * time.Second,

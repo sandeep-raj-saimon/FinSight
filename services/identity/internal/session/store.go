@@ -36,6 +36,28 @@ func NewStore(pool *pgxpool.Pool) *Store {
 	return &Store{pool: pool}
 }
 
+// Ready checks the database and runtime grants required by lookup and bootstrap.
+func (s *Store) Ready(ctx context.Context) error {
+	var ready bool
+	err := s.pool.QueryRow(ctx, `
+		SELECT current_setting('transaction_read_only') = 'off'
+			AND has_schema_privilege('identity', 'USAGE')
+			AND bool_and(relation_id IS NOT NULL
+				AND has_table_privilege(relation_id, 'SELECT')
+				AND has_table_privilege(relation_id, 'INSERT'))
+		FROM (
+			SELECT to_regclass(name) AS relation_id
+			FROM (VALUES ('identity.users'), ('identity.tenants'), ('identity.memberships')) AS required(name)
+		) AS required_tables`).Scan(&ready)
+	if err != nil {
+		return err
+	}
+	if !ready {
+		return errors.New("identity database does not meet runtime requirements")
+	}
+	return nil
+}
+
 type queryer interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
 }
