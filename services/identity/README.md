@@ -48,4 +48,16 @@ psql -X -v ON_ERROR_STOP=1 -f services/identity/migrations/0001_create_identity.
 psql -X -v ON_ERROR_STOP=1 -f services/identity/tests/schema.sql
 ```
 
-The checks insert synthetic identities and roll back the fixtures. They cover owner lookup, uniqueness, cross-owner membership rejection, invalid roles and states, and preserved records after access is withdrawn. The [session API cases](../../packages/contracts/openapi/session-v1-verification.md) cover concurrent provisioning and authorization through the Go API when it is implemented.
+The checks insert synthetic identities and roll back the fixtures. They cover owner lookup, uniqueness, cross-owner membership rejection, invalid roles and states, and preserved records after access is withdrawn. The [session API cases](../../packages/contracts/openapi/session-v1-verification.md) cover concurrent provisioning and authorization through the Go API.
+
+## Run the API
+
+Use the Go toolchain in [`go.mod`](go.mod). Set the environment variables from [`.env.example`](.env.example) with the nonproduction Auth0 issuer, API audience, and confidential web client ID. The issuer is the exact HTTPS issuer from Auth0, including its trailing slash. Use the local database URI for a disposable setup and the identity runtime connection with TLS in deployed environments. In `services/identity`, run:
+
+```sh
+go run ./cmd/finsight-api
+```
+
+The API listens on `127.0.0.1:8080` by default. It expects a FinSight access token and returns private, uncached session responses. The setup guide for the [Next.js app](../../apps/web/README.md) covers hosted sign-in, token settings and local sign-out.
+
+For Go verification, run `go vet ./...`, `go test -race ./...` and `go build ./...` from this directory. Set `FINSIGHT_IDENTITY_TEST_DATABASE_URL` against a separate disposable PostgreSQL database with the identity migration applied to include the concurrent provisioning and membership tests. These tests create synthetic rows.

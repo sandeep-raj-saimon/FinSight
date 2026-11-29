@@ -20,6 +20,8 @@ jobs:
     services:
       identity:
         image: postgres:17
+        ports:
+          - 5432/tcp
         env:
           POSTGRES_DB: finsight_identity_ci
           POSTGRES_USER: finsight_identity_ci
@@ -62,6 +64,56 @@ jobs:
             docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
               -U finsight_identity_ci -d finsight_identity_ci < "$sql_file"
           done
+
+      - name: Prepare the web session test role
+        env:
+          IDENTITY_CONTAINER: ${{ job.services.identity.id }}
+        run: |
+          docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
+            -U finsight_identity_ci -d finsight_identity_ci < apps/web/migrations/0001_create_web_sessions.sql
+          docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
+            -U finsight_identity_ci -d finsight_identity_ci <<'SQL'
+          CREATE ROLE finsight_web_ci LOGIN PASSWORD 'synthetic-web-ci-only';
+          GRANT USAGE ON SCHEMA web_sessions TO finsight_web_ci;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON web_sessions.sessions TO finsight_web_ci;
+          SQL
+
+      - name: Set up Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: services/identity/go.mod
+          cache-dependency-path: services/identity/go.sum
+
+      - name: Check and build the Go API
+        working-directory: services/identity
+        env:
+          FINSIGHT_IDENTITY_TEST_DATABASE_URL: postgres://finsight_identity_ci:synthetic-ci-only@127.0.0.1:${{ job.services.identity.ports['5432'] }}/finsight_identity_ci?sslmode=disable
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+          go vet ./...
+          go test -race -count=1 ./...
+          go build ./...
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Check and build the web app
+        working-directory: apps/web
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          FINSIGHT_WEB_TEST_DATABASE_URL: postgres://finsight_web_ci:synthetic-web-ci-only@127.0.0.1:${{ job.services.identity.ports['5432'] }}/finsight_identity_ci?sslmode=disable
+        run: |
+          npm ci
+          npm test
+          npm run build
 
       - name: Lint and bundle the session OpenAPI contract
         run: |
