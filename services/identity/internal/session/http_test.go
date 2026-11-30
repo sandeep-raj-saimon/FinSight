@@ -18,8 +18,9 @@ func (f validatorFunc) Validate(ctx context.Context, raw string) (authn.Principa
 }
 
 type stubStore struct {
-	calls int
-	err   error
+	calls             int
+	err               error
+	bootstrapExisting bool
 }
 
 func (s *stubStore) Lookup(_ context.Context, issuer, subject string) (Session, error) {
@@ -32,7 +33,7 @@ func (s *stubStore) Lookup(_ context.Context, issuer, subject string) (Session, 
 
 func (s *stubStore) Bootstrap(ctx context.Context, issuer, subject string) (Session, bool, error) {
 	result, err := s.Lookup(ctx, issuer, subject)
-	return result, true, err
+	return result, !s.bootstrapExisting, err
 }
 
 func TestSessionResponses(t *testing.T) {
@@ -40,20 +41,23 @@ func TestSessionResponses(t *testing.T) {
 		name, method, path, authorization, body, scope, code, challenge string
 		validateErr, storeErr                                           error
 		status, storeCalls                                              int
+		bootstrapExisting                                               bool
 	}{
 		{name: "missing", method: "GET", path: "/api/v1/session", status: 401, code: "UNAUTHENTICATED", challenge: "Bearer"},
 		{name: "invalid", method: "GET", path: "/api/v1/session", authorization: "Bearer bad", validateErr: authn.ErrInvalidToken, status: 401, code: "UNAUTHENTICATED", challenge: `Bearer error="invalid_token"`},
 		{name: "failed verification", method: "GET", path: "/api/v1/session", authorization: "Bearer token", validateErr: authn.ErrUnavailable, status: 503, code: "SERVICE_UNAVAILABLE"},
 		{name: "write scope required", method: "POST", path: "/api/v1/session/bootstrap", authorization: "Bearer token", scope: "read:session", status: 403, code: "INSUFFICIENT_SCOPE", challenge: `Bearer error="insufficient_scope"`},
+		{name: "scope checked before body", method: "POST", path: "/api/v1/session/bootstrap", authorization: "Bearer token", scope: "read:session", body: "{}", status: 403, code: "INSUFFICIENT_SCOPE", challenge: `Bearer error="insufficient_scope"`},
 		{name: "body rejected", method: "POST", path: "/api/v1/session/bootstrap", authorization: "Bearer token", scope: "write:session", body: "{}", status: 400, code: "INVALID_REQUEST"},
 		{name: "create", method: "POST", path: "/api/v1/session/bootstrap", authorization: "Bearer token", scope: "write:session", status: 201, storeCalls: 1},
+		{name: "repeat bootstrap", method: "POST", path: "/api/v1/session/bootstrap", authorization: "Bearer token", scope: "write:session", bootstrapExisting: true, status: 200, storeCalls: 1},
 		{name: "lookup", method: "GET", path: "/api/v1/session", authorization: "Bearer token", scope: "read:session", status: 200, storeCalls: 1},
 		{name: "unprovisioned", method: "GET", path: "/api/v1/session", authorization: "Bearer token", scope: "read:session", storeErr: ErrNotProvisioned, status: 409, code: "SESSION_NOT_PROVISIONED", storeCalls: 1},
 		{name: "denied", method: "GET", path: "/api/v1/session", authorization: "Bearer token", scope: "read:session", storeErr: ErrAccessDenied, status: 403, code: "ACCESS_DENIED", storeCalls: 1},
 		{name: "unavailable", method: "GET", path: "/api/v1/session", authorization: "Bearer token", scope: "read:session", storeErr: errors.New("synthetic internal detail"), status: 503, code: "SERVICE_UNAVAILABLE", storeCalls: 1},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			store := &stubStore{err: test.storeErr}
+			store := &stubStore{err: test.storeErr, bootstrapExisting: test.bootstrapExisting}
 			auth := validatorFunc(func(_ context.Context, _ string) (authn.Principal, error) {
 				return authn.Principal{Issuer: "issuer", Subject: "verified-user", Scopes: map[string]bool{test.scope: true}}, test.validateErr
 			})
@@ -72,6 +76,9 @@ func TestSessionResponses(t *testing.T) {
 			}
 			if result.Code == http.StatusCreated && result.Header().Get("Location") != "/api/v1/session" {
 				t.Fatal("missing session location")
+			}
+			if result.Code != http.StatusCreated && result.Header().Get("Location") != "" {
+				t.Fatal("session location appeared outside first bootstrap")
 			}
 			body := result.Body.String()
 			if test.code != "" {
