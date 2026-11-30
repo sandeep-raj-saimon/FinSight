@@ -25,17 +25,31 @@ The planned stack uses Next.js and TypeScript for the web app, Go for core servi
 
 ## Local development
 
-Start Docker and run these commands from the repository root.
+Start Docker with Compose and have Node.js 24 or newer and the [Go toolchain](services/identity/go.mod) available on your `PATH`. Configure these values from your nonproduction Auth0 application and API in `apps/web/.env.local`.
+
+```dotenv
+AUTH0_DOMAIN=your-nonproduction-tenant.auth0.com
+AUTH0_CLIENT_ID=your-web-client-id
+AUTH0_CLIENT_SECRET=your-web-client-secret
+FINSIGHT_AUTH0_AUDIENCE=your-api-identifier
+```
+
+Follow the [Next.js setup guide](apps/web/README.md#nonproduction-auth0) for Auth0 settings and register `http://localhost:3000/auth/callback`. Then run this from the repository root.
+
+```sh
+./dev.mjs
+```
+
+The launcher installs web dependencies, builds the Go API, starts PostgreSQL in Docker, applies both services’ migrations, and starts the web app and API. Open `http://localhost:3000` when it reports readiness. Set `APP_BASE_URL` or `FINSIGHT_API_BASE_URL` in `apps/web/.env.local` to use different loopback ports.
+
+The launcher uses FinSight’s dedicated database roles and generates any unset session keys. For an existing database with runtime passwords already set, supply `FINSIGHT_DEV_IDENTITY_DB_PASSWORD` and `FINSIGHT_DEV_WEB_DB_PASSWORD` in the ignored `infrastructure/docker/.env.dev-passwords`. It stores those local values in the ignored `infrastructure/docker/.env.dev-runtime` file. Keep that file across runs to preserve local sessions. Set PostgreSQL overrides in `infrastructure/docker/.env` using the [local PostgreSQL guide](infrastructure/docker/README.md).
+
+Press `Ctrl+C` to stop the web app and API. PostgreSQL stays up. To stop it while keeping its data, run this from the repository root.
 
 ```sh
 cd infrastructure/docker
-test -e .env || cp .env.example .env
-docker compose up --wait
+docker compose --env-file "$(test -f .env && printf .env || printf .env.example)" down
 ```
-
-See the [local PostgreSQL guide](infrastructure/docker/README.md) for connection settings, shutdown and the persistence smoke test.
-
-Apply the owner-specific migrations and start both applications using the [Go identity API guide](services/identity/README.md) and the [Next.js setup guide](apps/web/README.md). The web app calls the Go API with an Auth0 access token from the server-side session.
 
 ## Configuration and secrets
 
