@@ -2,6 +2,21 @@
 
 The Next.js app owns the browser session and calls the [Go identity API](../../services/identity/README.md) from the server. Use Node.js 24 and PostgreSQL 17 for development.
 
+## Local demo mode
+
+Use Node.js 24 or newer. From this directory, run:
+
+```sh
+npm ci
+FINSIGHT_DEMO_MODE=true npm run dev
+```
+
+Open [the demo workspace](http://127.0.0.1:3000/demo). For a built server, run `npm run build` and then `FINSIGHT_DEMO_MODE=true npm start`. The switch is server-side and defaults to off. Demo mode exposes the sample workspace without credentials and disables the authenticated workspace and Auth0 routes. Leave the switch unset for the Auth0-backed app.
+
+Select **Sample data**, **Empty workspace**, or **Simulated failure** to exercise the typed adapter. Requests settle after a short delay so the loading state is visible. **Restore sample data** recovers from the simulated failure. The adapter runs in memory and only returns synthetic INR records. No database, service, or external account is needed.
+
+Use `createDemoApi({ scenario: "success" })` from `lib/demo/api.ts` for the overview or individual bank, card, loan, and transaction reads. Amounts are integer paise, dates are calendar days, and each transaction has a separate direction field. The sample adapts the October 2026 [product walkthrough](../../docs/product/web-design.md) and includes illustrative activity through November 8. The loan fixture uses four equal principal payments with 1% monthly interest on the remaining principal.
+
 ## Nonproduction Auth0
 
 Use the settings in [ADR-002](../../docs/adr/002-authentication-and-session-management.md). Create the nonproduction Regular Web Application and API in the nonproduction tenant. Enable the hosted email and password connection, Authorization Code and Refresh Token grants, and allow offline access for the API. Register the exact application origin and callback URL. For the example origin, register `http://localhost:3000/auth/callback` as the callback. Use the `access_token` dialect, RS256, and the two user-delegated session scopes. Require the explicit FinSight web client grant and deny machine access. Configure the approved token and session lifetimes.

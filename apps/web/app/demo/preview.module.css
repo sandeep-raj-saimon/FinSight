@@ -1,0 +1,50 @@
+.badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  background: #e2f0e9;
+  color: #175946;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0.65rem 1rem 0.85rem;
+  border: 1px solid #b4c7bd;
+  border-radius: 0.5rem;
+  background: white;
+}
+
+.scenarios legend { font-weight: 650; }
+.scenarios label { display: flex; align-items: center; gap: 0.3rem; }
+.scenarios input { accent-color: #175946; }
+.scenarios input:focus-visible { outline: 3px solid #235ab2; outline-offset: 3px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.grid h2 { font-size: 1.125rem; }
+.records { margin: 0; }
+.records div + div { margin-top: 0.75rem; }
+.records dd { margin: 0.15rem 0 0; font-weight: 700; }
+.detail { display: block; color: #476358; font-weight: 400; }
+
+.transactions { width: 100%; border-collapse: collapse; }
+.transactions th, .transactions td {
+  padding: 0.55rem 0.25rem;
+  border-bottom: 1px solid #d8e2dd;
+  text-align: left;
+  vertical-align: top;
+}
+.transactions th:last-child, .transactions td:last-child { text-align: right; }
+.transactions td:first-child { white-space: nowrap; }
+
+@media (max-width: 30rem) {
+  .transactions { font-size: 0.875rem; }
+}
