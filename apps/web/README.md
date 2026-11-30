@@ -13,7 +13,11 @@ FINSIGHT_DEMO_MODE=true npm run dev
 
 Open [the demo workspace](http://127.0.0.1:3000/demo). For a built server, run `npm run build` and then `FINSIGHT_DEMO_MODE=true npm start`. The switch is server-side and defaults to off. Demo mode exposes the sample workspace without credentials and disables the authenticated workspace and Auth0 routes. Leave the switch unset for the Auth0-backed app.
 
-Select **Sample data**, **Empty workspace**, or **Simulated failure** to exercise the typed adapter. Requests settle after a short delay so the loading state is visible. **Restore sample data** recovers from the simulated failure. The adapter runs in memory and only returns synthetic INR records. No database, service, or external account is needed.
+The demo opens in the sample workspace. Use the sidebar to open Overview, Transactions, Bank accounts, Credit cards, or Settings. Overview starts in the latest sample bank statement month and lets you switch reporting months.
+
+Use **Settings** to sign out, then **Continue as Alex Morgan** to return. This sign-in is simulated and collects no credentials. Sign-out is remembered within the browser tab and does not change any Auth0 session.
+
+Under **Response scenario** in Settings, select **Sample data**, **Empty workspace**, or **Simulated failure**, then open a data screen. Requests settle after a short delay so the loading state is visible. **Restore sample data** recovers from the simulated failure. The adapter runs in memory and only returns synthetic INR records.
 
 Use `createDemoApi({ scenario: "success" })` from `lib/demo/api.ts` for the overview or individual bank, card, loan, and transaction reads. Amounts are integer paise, dates are calendar days, and each transaction has a separate direction field. The sample adapts the October 2026 [product walkthrough](../../docs/product/web-design.md) and includes illustrative activity through November 8. The loan fixture uses four equal principal payments with 1% monthly interest on the remaining principal.
 
