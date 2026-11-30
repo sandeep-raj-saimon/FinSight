@@ -2,3 +2,7 @@
 /node_modules/
 /next-env.d.ts
 /*.tsbuildinfo
+
+# Generated Auth0 MCP files
+/.auth0-mcp-state.json
+/.auth0-mcp-writes.log

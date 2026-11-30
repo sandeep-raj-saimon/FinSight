@@ -116,6 +116,51 @@ jobs:
           npm test
           npm run build
 
+      - name: Smoke-test the local launcher
+        env:
+          AUTH0_DOMAIN: local-launcher.invalid
+          AUTH0_CLIENT_ID: launcher-test
+          AUTH0_CLIENT_SECRET: launcher-test-secret
+          FINSIGHT_AUTH0_AUDIENCE: https://local-launcher.invalid/api
+          FINSIGHT_POSTGRES_PORT: '0'
+          COMPOSE_PROJECT_NAME: finsight-launcher-ci
+          APP_BASE_URL: http://127.0.0.1:3000
+          FINSIGHT_API_BASE_URL: http://127.0.0.1:8080
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          node --check dev.mjs
+          log=$(mktemp)
+          launcher_pid=
+          cleanup() {
+            if [[ -n "$launcher_pid" ]]; then
+              kill -TERM "$launcher_pid" 2>/dev/null || true
+              wait "$launcher_pid" || true
+            fi
+            docker compose --env-file infrastructure/docker/.env.example \
+              -f infrastructure/docker/compose.yaml down --volumes
+            cat "$log"
+          }
+          trap cleanup EXIT
+          for run in 1 2; do
+            ./dev.mjs > "$log" 2>&1 &
+            launcher_pid=$!
+            for attempt in {1..120}; do
+              if grep -Fq 'FinSight is ready' "$log"; then break; fi
+              kill -0 "$launcher_pid"
+              sleep 1
+            done
+            grep -Fq 'FinSight is ready' "$log"
+            curl -fsS "${APP_BASE_URL}/" > /dev/null
+            curl -fsS "${FINSIGHT_API_BASE_URL}/readyz" > /dev/null
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "${FINSIGHT_API_BASE_URL}/api/v1/session")" = 401
+            docker compose --env-file infrastructure/docker/.env.example \
+              -f infrastructure/docker/compose.yaml exec -T postgres \
+              psql -X -v ON_ERROR_STOP=1 -U finsight -d finsight < infrastructure/docker/test-m0-roles.sql
+            kill -TERM "$launcher_pid"
+            wait "$launcher_pid"
+            launcher_pid=
+          done
+
       - name: Lint and bundle the session OpenAPI contract
         run: |
           # The internal API draft has no environment-specific server URL.
