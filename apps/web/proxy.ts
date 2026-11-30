@@ -1,8 +1,14 @@
 import { AccessTokenError, AccessTokenErrorCode } from "@auth0/nextjs-auth0/errors";
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { authRedirect, getAuth } from "./lib/auth0";
+import { isDemoMode } from "./lib/demo-mode";
 
 export async function proxy(request: NextRequest) {
+  if (isDemoMode()) {
+    return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  if (/^\/auth(?:\/|$)/i.test(request.nextUrl.pathname)) return NextResponse.next();
+
   try {
     const { client, store } = getAuth();
     const response = await store.withSessionLock(
@@ -35,4 +41,4 @@ export async function proxy(request: NextRequest) {
   }
 }
 
-export const config = { matcher: ["/overview"] };
+export const config = { matcher: ["/overview", "/auth/:path*"] };

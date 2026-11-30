@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { isDemoMode } from "../lib/demo-mode";
+
 const notices: Record<string, string> = {
   callback: "Sign-in could not be completed. Please try again.",
   denied: "You do not have access to this workspace.",
@@ -11,6 +14,7 @@ export default async function SignIn({ searchParams }: {
   searchParams: Promise<{ notice?: string | string[] }>;
 }) {
   const { notice } = await searchParams;
+  if (isDemoMode()) redirect("/demo");
   const message = typeof notice === "string" && Object.hasOwn(notices, notice) ? notices[notice] : undefined;
   const canSignOut = notice === "denied" || notice === "unavailable" || notice === "sign-out-failed";
 
