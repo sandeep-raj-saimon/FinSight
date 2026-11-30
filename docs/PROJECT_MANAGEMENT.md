@@ -56,6 +56,14 @@ Recommended fields:
 
 Use labels for issue type and technical area, not as a replacement for Status/Priority fields. Suggested issue-type labels: `type:epic`, `type:task`, `type:bug`, `type:spike`, `type:documentation`. Suggested priority labels only if you prefer labels instead of the Priority field.
 
+## Immediate execution priority — frontend demo
+
+The user has approved frontend-first execution. [Epic #106](https://github.com/sandeep-raj-saimon/FinSight/issues/106) is the current P0 delivery track. Production milestones remain release acceptance gates, not a mandatory implementation order. Do not block mock-backed UI work on production backend dependencies.
+
+Start with #107 (typed mock API and synthetic fixtures) and reuse #62 (navigation/API conventions) and #108 (demo workspace). Then deliver #95 dashboard, #83 transactions, #93 bank accounts, #109 credit cards, #66 documents, #94 reconciliation, #110 loans, #111 assistant and #112 connections. Finish with #113 demo verification. Inspect existing issue status and code before selecting work; reuse completed work. Within the existing Codex lead workflow, independent screen subtasks can be delegated with exclusive write paths.
+
+P0: demo track; P1: first real document-to-record vertical slice; P2: remaining real finance and AI integrations; P3: advanced connectors and infrastructure enhancements. Security, correctness and tests remain mandatory for real features. Mock APIs must be isolated from production mode, use synthetic data only, and visibly disclose simulated behavior. Do not deploy without required approval. Replace mock endpoints incrementally through typed adapters.
+
 ## Delivery milestones
 
 Use the [product roadmap](product/roadmap.md) for release outcomes and exit criteria. M0 delivers the authenticated shell, M1 the document lifecycle, M2.1 credit card processing and M2.2 bank account processing. M3 delivers unified analytics and reconciliation, and M4 delivers the grounded assistant and completes the first public MVP. M5 covers financial expansion and M6 covers automated ingestion.
