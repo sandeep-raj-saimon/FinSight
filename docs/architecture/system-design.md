@@ -1448,7 +1448,7 @@ The following decisions require explicit ADRs.
 | ADR-004 | Repository and API conventions | M0 |
 | ADR-005 | Initial hosting and deployment platform | M0 |
 | ADR-006 | Document storage and upload strategy | M1 |
-| ADR-007 | Document lifecycle and deletion semantics | M1 |
+| [ADR-007](../adr/007-document-lifecycle-and-deletion.md) | Document lifecycle and deletion semantics | M1 |
 | ADR-008 | Kafka topology and event contracts | M2.1 |
 | [ADR-009](../adr/009-canonical-accounts-and-ledger.md) | Canonical account and ledger ownership, deduplication and linkage contracts | M2.1 |
 | ADR-010 | Extraction acceptance and domain-event ownership for bank and card statements | M2.1–M2.2 |

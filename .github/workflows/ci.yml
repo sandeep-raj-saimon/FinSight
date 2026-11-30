@@ -78,6 +78,18 @@ jobs:
           ALTER ROLE finsight_web_runtime PASSWORD 'synthetic-web-ci-only';
           SQL
 
+      - name: Apply and test the document metadata schema
+        env:
+          IDENTITY_CONTAINER: ${{ job.services.identity.id }}
+        run: |
+          psql_ci() {
+            docker exec -i "$IDENTITY_CONTAINER" psql -X -v ON_ERROR_STOP=1 \
+              -U finsight_identity_ci -d finsight_identity_ci "$@"
+          }
+          psql_ci < infrastructure/docker/provision-documents-owner.sql
+          psql_ci -c 'SET ROLE finsight_documents_owner' -f - < services/documents/migrations/0001_create_documents.sql
+          psql_ci < services/documents/tests/schema.sql
+
       - name: Set up Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
