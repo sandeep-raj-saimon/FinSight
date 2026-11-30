@@ -15,6 +15,16 @@ Open the [interactive prototype](prototype.html) directly in a browser. It uses 
 
 ## Review the design
 
+### Demo the statement upload
+
+1. Open **Documents** and choose **Upload statement**. Pick a bank or credit card statement and select **Upload sample statement**. The library shows upload progress and then processing.
+2. When the statement needs review, select **Review** and compare the extracted amount with the sample source excerpt. Save the corrected amount, then find the accepted record in **Transactions** and open its source. Select **November** in **Overview** to see the recorded spending update.
+3. To show recovery, select **Simulate a temporary processing failure** when uploading an unused sample. Open **See error**, then choose **Retry processing**. The same library entry returns to processing and then becomes ready for review.
+
+Refresh the browser before a new demo to reset the workspace. The upload picks from built-in samples and runs entirely in the browser.
+
+### Explore the workspace
+
 1. Open **Overview** in October. The ₹8,000 spending total covers ₹5,000 on credit card, ₹2,000 by debit card and ₹1,000 via UPI. The ₹5,000 card bill payment remains visible in bank cashflow. Open **View coverage** to see which accounts lack accepted statements.
 2. Open **Bank accounts** and select the September current account statement. Compare the proposed amount with the source excerpt, enter the corrected value, and follow the accepted record to its source from **Transactions**.
 3. Open **Reconciliation**. Inspect both entries in a suggested match, then confirm, reject or unmatch. Both entries remain accessible. The transfer classification and card repayment status reflect the decision.

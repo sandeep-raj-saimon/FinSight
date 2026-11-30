@@ -7,6 +7,7 @@
 <style>
 :root{font-family:"Avenir Next",Avenir,system-ui,sans-serif;color:#162923;background:#f6f7f3;font-size:16px;--ink:#162923;--quiet:#52655c;--green:#285c49;--line:#e1e7df;--surface:#fff;--accent:#e7efe6;--orange:#795019}
 *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}button{cursor:pointer}a{color:inherit}button{color:inherit}.shell{display:grid;min-height:100vh;grid-template-columns:228px minmax(0,1fr)}.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:#152d26;color:#edf3eb;padding:30px 19px 20px}.brand{display:flex;align-items:center;gap:11px;font-size:23px;letter-spacing:-.055em;font-weight:700;padding:0 9px}.mark{display:inline-flex;align-items:flex-end;justify-content:center;gap:3px;width:35px;height:35px;border-radius:10px;background:#d6e8cb;padding-bottom:9px}.mark i{width:4px;border-radius:2px;background:#315e46}.mark i:nth-child(1){height:7px}.mark i:nth-child(2){height:12px}.mark i:nth-child(3){height:17px}.nav{display:grid;gap:5px;margin-top:47px}.nav button,.profile{display:flex;align-items:center;text-align:left;gap:12px;width:100%;border:0;background:none;color:inherit;border-radius:8px;padding:11px 12px;font-size:.9rem}.nav button:hover,.profile:hover{background:#254239}.nav [aria-current=page]{background:#2c483e;color:#ecf8e9;font-weight:650}.navicon{width:23px;text-align:center;font-size:19px;color:#c8dfce}.railfoot{margin-top:auto;border-top:1px solid #385149;padding-top:13px}.profile{padding-inline:4px}.avatar{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#d6e5cb;color:#264739;font-size:.75rem;font-weight:700;flex:none}.profile small{display:block;color:#b3c9be;margin-top:2px}.top{height:67px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 36px;background:#fafbf8}.top strong{font-size:.88rem}.demo{font-size:.78rem;border:1px solid #d8e3d6;border-radius:100px;padding:5px 10px;color:#415a4b;white-space:nowrap}.content{max-width:1420px;margin:auto;padding:33px 36px 42px}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:23px}.intro h1,.signin h1{font-size:clamp(2.25rem,4.4vw,3.5rem);font-family:Georgia,serif;font-weight:400;letter-spacing:-.065em;margin:0 0 7px;line-height:1.05}.intro p,.sub{margin:0;color:var(--quiet);line-height:1.5}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.btn,select,input{background:var(--surface);border:1px solid #d6e1d8;border-radius:8px;min-height:40px;padding:8px 13px;font-size:.89rem}.btn{font-weight:650;white-space:nowrap}.btn:hover{background:var(--accent)}.primary{background:#285c49;border-color:#285c49;color:white}.primary:hover{background:#174432}.textbtn{background:none;border:0;padding:4px 0;color:#245a44;text-decoration:underline;text-underline-offset:4px;font-size:.89rem;font-weight:650}.reviewbar{display:flex;align-items:center;gap:13px;padding:12px 15px;margin-bottom:18px;border:1px solid #e9ddc1;background:#fbf6e8;border-radius:10px;font-size:.87rem}.reviewbar .btn{margin-left:auto;min-height:34px;padding-block:5px}.alerticon{display:grid;place-items:center;border:1px solid #b99455;border-radius:50%;width:24px;height:24px;color:#795019;flex:none}.muted{color:var(--quiet)}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:19px 21px;min-width:0}.metric{min-height:126px}.metric dl,.metric dd{margin:0}.metric dt{color:var(--quiet);font-weight:600;font-size:.87rem}.metric dd{font-size:clamp(1.6rem,3vw,2.05rem);font-weight:650;letter-spacing:-.055em;margin-top:9px;font-variant-numeric:tabular-nums}.metric small{font-size:.79rem;color:var(--quiet);display:block;margin-top:6px}.metric.accent{background:#e8f0e6;border-color:#dae7d9}.grid{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:15px;margin-bottom:16px}.heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px}h2{margin:0 0 4px;font-size:1.08rem;letter-spacing:-.025em}h3{margin:0 0 5px;font-size:1rem}.caption{color:var(--quiet);font-size:.8rem;margin:0;line-height:1.45}.chart{display:grid;gap:6px;margin-top:15px}.plotrow{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;align-items:center;gap:9px;width:100%;background:none;border:0;text-align:left;padding:3px 0;font-size:.78rem}.plotrow strong{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.track{height:15px;background:#eff3ee;border-radius:3px}.bar{height:100%;background:#aac0ae;border-radius:3px;display:block}.plotrow[aria-pressed=true] .bar{background:#366b55}.plotrow:hover .track{background:#e2ebe0}.split{display:flex;flex-wrap:wrap;align-items:center;gap:17px;margin-top:16px}.donut{width:114px;height:114px;border-radius:100%;display:grid;place-items:center;flex:none}.hole{background:white;width:80px;height:80px;display:grid;place-content:center;text-align:center;border-radius:100%;font-weight:700;font-size:.78rem}.hole small{font-size:.72rem;font-weight:500;color:var(--quiet)}.legend{display:grid;flex:1;gap:7px;min-width:140px}.legend button{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:7px;border:0;background:none;padding:0;text-align:left;font-size:.78rem}.legend button:hover span{text-decoration:underline}.dot{width:9px;height:9px;border-radius:50%}.recent{padding-bottom:8px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.88rem;white-space:nowrap}td,th{border-bottom:1px solid #e9ede7;padding:11px 9px}td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{text-align:right;padding-right:0}tr:last-child td{border-bottom:0}th{font-weight:600;color:var(--quiet);font-size:.78rem}td button{border:0;background:none;padding:0;text-align:left;font-weight:650}td button:hover{text-decoration:underline}.pill{display:inline-block;border-radius:50px;padding:4px 9px;font-size:.76rem;background:#e6efe4;color:#28543e}.pill.review,.pill.failed{background:#fbefd5;color:#795019}.pill.processing{background:#e6edf5;color:#34536c}.stack{display:grid;gap:15px}.filters{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 12px}.filters input{min-width:0}.center{text-align:center;padding:35px 15px}.evidence{background:#edf3eb;border:1px solid #dae6d8;border-radius:9px;padding:15px;line-height:1.5}.paper{background:#fbfcf9;border:1px solid var(--line);padding:20px;border-radius:9px;margin:15px 0;overflow-wrap:anywhere}.paper mark{background:#f7e6a9;padding:3px 5px}.form{display:grid;gap:13px;margin-top:15px}.form label{display:grid;gap:5px;font-size:.87rem;font-weight:600}.form input,.form select{width:100%}.chatlog{display:grid;gap:15px;margin:18px 0}.question{justify-self:end;background:#e7efe6;border-radius:10px;padding:10px 15px;max-width:85%}.answer{max-width:700px;line-height:1.6}.answer p{margin:0 0 10px}.ask{display:flex;gap:8px}.ask input{flex:1;min-width:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.chips .btn{white-space:normal;text-align:left}.notice{min-height:1.25rem;color:var(--orange);font-size:.88rem;margin:8px 0 0}dialog{border:1px solid var(--line);padding:23px;border-radius:14px;color:var(--ink);width:min(620px,calc(100% - 26px));max-height:calc(100% - 28px);box-shadow:0 16px 75px #0c241c44}dialog::backdrop{background:#12292088}.dialoghead{display:flex;justify-content:space-between;gap:10px;align-items:start}.dialoghead .btn{min-height:32px;padding:3px 9px}.coverage{margin-top:-5px;margin-bottom:18px;color:var(--quiet);font-size:.86rem;line-height:1.5}.coverage .textbtn{margin-left:7px}.flow{margin-bottom:16px}.flow p{margin:4px 0;color:var(--quiet)}.pair{display:grid;gap:8px;margin:14px 0}.pair .evidence{padding:11px 13px}.pair p{margin:2px 0}.value{font-variant-numeric:tabular-nums}.signin{width:min(470px,calc(100% - 24px));margin:10vh auto}.signin .brand{padding:0;margin-bottom:34px}.signin .btn{margin-top:5px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+.upload-progress{display:inline-flex;align-items:center;gap:7px}.upload-progress progress{width:70px;accent-color:var(--green)}.form .sample-failure{display:flex;align-items:center;gap:8px}.sample-failure input{width:auto;min-height:auto;margin:0;accent-color:var(--green)}
 @media(max-width:1060px){.shell{grid-template-columns:179px minmax(0,1fr)}.rail{padding-inline:12px}.content{padding-inline:22px}.top{padding-inline:22px}.split{gap:10px}.donut{width:86px;height:86px}.hole{width:61px;height:61px}.legend{min-width:123px}}
 @media(max-width:790px){.shell{display:block}.rail{position:static;height:auto;padding:14px 16px}.nav{display:flex;flex-wrap:wrap;margin-top:12px;gap:4px}.nav button{width:auto;padding:7px 9px}.navicon,.railfoot{display:none}.top{height:48px;padding-inline:16px}.content{padding:23px 16px}.card{padding:15px}.intro{align-items:start}}
 @media(max-width:620px){.intro{display:block}.intro .actions{margin-top:13px}.metrics,.grid{grid-template-columns:1fr}.metrics{gap:8px}.metric{min-height:auto}.reviewbar{flex-wrap:wrap}.reviewbar .btn{margin-left:37px}.split{flex-wrap:nowrap}.donut{width:104px;height:104px}.hole{width:71px;height:71px}}
@@ -37,7 +38,7 @@ const pageInfo = {
   bank:['Bank accounts','▥'], cards:['Credit cards','▱'], reconciliation:['Reconciliation','⇄'], assistant:['AI assistant','✧'], settings:['Settings','⚙']
 };
 const categories = { Shopping:'#376952', Dining:'#72a18a', Groceries:'#9eba91', Travel:'#c7b37d', Other:'#e1dec8' };
-const periods = ['June','July','August','September','October'];
+const months = ['June','July','August','September','October','November'];
 const accounts = {
   everyday:{name:'Everyday credit · 4821',type:'Credit card'},
   travel:{name:'Travel credit · 7625',type:'Credit card'},
@@ -79,6 +80,10 @@ const candidates = {
   review:{id:'review-1',when:'2026-10-29',merchant:'Parkside Books',category:'Shopping',amount:158000,document:'review',page:2,method:'Credit card',purpose:'Expense',direction:'Liability increase',sourceAmount:185000},
   'bank-review':{id:'review-bank-1',when:'2026-09-19',merchant:'Copper Table',category:'Dining',amount:85000,document:'bank-review',page:2,method:'UPI',purpose:'Expense',direction:'Outflow',sourceAmount:58000}
 };
+const sampleUploads = {
+  current:{name:'November 2026 sample bank statement.pdf',merchant:'Harbour Café',amount:48000,sourceAmount:84000,category:'Dining',method:'UPI',direction:'Outflow'},
+  everyday:{name:'November 2026 sample credit card statement.pdf',merchant:'Linden Books',amount:126000,sourceAmount:162000,category:'Shopping',method:'Credit card',direction:'Liability increase'}
+};
 const matches = [
   { id:'repayment', type:'Credit card repayment', records:['bank-card','card-payment'], state:'Needs review', reason:'Same amount, adjacent posting dates and a matching masked card reference.', history:[] },
   { id:'transfer', type:'Internal transfer', records:['bank-transfer-out','bank-transfer-in'], state:'Needs review', reason:'Equal amounts and opposite directions on consecutive days. The incoming description has no common reference.', history:[] }
@@ -86,7 +91,8 @@ const matches = [
 let view = 'overview', period = 'October', filter = '', search = '', transactionPeriod = '', transactionAccount = '', transactionMethod = '', overviewAccount = '', overviewMethod = '', auth = true, chat = [];
 const methods = [...new Set(rows.map(row=>row.method))].sort();
 const dialog = $('dialog');
-const monthOf = row => periods[Number(row.when.slice(5,7)) - 6];
+const monthOf = row => months[Number(row.when.slice(5,7)) - 6];
+const reportingPeriods = () => months.filter(month => rows.some(row => monthOf(row) === month));
 const byMonth = month => rows.filter(row => monthOf(row) === month).sort((a,b)=>b.when.localeCompare(a.when));
 const sum = records => records.reduce((total, record) => total + record.amount,0);
 const documentFor = id => statements.find(statement => statement.id === id);
@@ -104,6 +110,16 @@ const title = (name,copy,actions='') => '<div class="intro"><div><h1>'+name+'</h
 const btn = (label,attr,primary=false) => '<button class="btn'+(primary?' primary':'')+'" '+attr+'>'+label+'</button>';
 const textBtn = (label,attr) => '<button class="textbtn" '+attr+'>'+label+'</button>';
 const pill = status => '<span class="pill '+({'Needs review':'review','Failed':'failed','Processing':'processing'}[status]||'')+'">'+status+'</span>';
+function statementStatus(item) {
+  if (item.status !== 'Uploading') return pill(item.status);
+  return '<span class="upload-progress">'+pill('Uploading '+item.progress+'%')+
+    '<progress aria-label="Sample upload progress" max="100" value="'+item.progress+'"></progress></span>';
+}
+function statementAction(item) {
+  if (item.status === 'Needs review') return 'Review';
+  if (item.status === 'Failed') return 'See error';
+  return 'Details';
+}
 const options = (values, selected) => values.map(value=>'<option'+(selected===value?' selected':'')+'>'+esc(value)+'</option>').join('');
 const accountOptions = (selected, all='All accounts') => '<option value="">'+all+'</option>'+Object.entries(accounts).map(([id,item])=>'<option value="'+id+'"'+(selected===id?' selected':'')+'>'+esc(item.name)+'</option>').join('');
 const upload = btn('+ Upload statement','data-upload',true);
@@ -124,6 +140,9 @@ function transactionTable(records) {
   return '<div class="tablewrap"><table><thead><tr><th scope="col">Merchant</th><th scope="col">Posted</th><th scope="col">Account</th><th scope="col">Method</th><th scope="col">Purpose</th><th scope="col">Category</th><th scope="col">Amount</th></tr></thead><tbody>'+
   records.map(row=>'<tr><td><button data-record="'+row.id+'">'+esc(row.merchant)+'</button></td><td>'+date(row.when)+'</td><td>'+esc(accounts[accountOf(row)]?.name || 'Unassigned')+'</td><td>'+esc(row.method)+'</td><td>'+esc(purposeOf(row))+'</td><td>'+esc(row.category || '—')+'</td><td>'+money(row.amount)+'</td></tr>').join('')+'</tbody></table></div>';
 }
+function reviewNotice(count) {
+  return count===1 ? '1 statement needs review' : count+' statements need review';
+}
 function overview() {
   const records = visibleRows(byMonth(period));
   const expenses = spending(records);
@@ -133,6 +152,7 @@ function overview() {
   const outflows = sum(bank.filter(row=>row.direction==='Outflow'));
   const coverage = covering(period,overviewAccount);
   const missing = coverage.filter(item=>!item.accepted).length;
+  const periods = reportingPeriods();
   const chart = periods.map(month=>({month,amount:sum(spending(visibleRows(byMonth(month))))}));
   const largest = Math.max(...chart.map(item=>item.amount),1);
   const slices = Object.entries(categories).map(([name,color])=>({name,color,amount:sum(expenses.filter(row=>row.category===name))}));
@@ -147,7 +167,7 @@ function overview() {
   return title('Overview','Spending, income and cashflow across your recorded accounts.',upload)+
   '<div class="filters"><label class="sr" for="period">Reporting month</label><select id="period">'+options(periods,period)+'</select><label class="sr" for="overview-account">Dashboard account</label><select id="overview-account">'+accountOptions(overviewAccount)+'</select><label class="sr" for="overview-method">Dashboard payment method</label><select id="overview-method">'+options(['All payment methods',...methods],overviewMethod||'All payment methods')+'</select></div>'+
   '<p class="coverage">'+period+' 2026 · INR · '+(missing?missing+' of '+coverage.length+' accounts lack an accepted statement':'Accepted statements for all '+coverage.length+' selected accounts')+(unresolved(records)?' · '+unresolved(records)+' entries with unresolved purpose':'')+' '+textBtn('View coverage','data-coverage')+'</p>'+
-  (reviewCount()?'<div class="reviewbar"><span class="alerticon" aria-hidden="true">!</span><div><strong>'+reviewCount()+(reviewCount()===1?' statement needs review':' statements need review')+'</strong> <span class="muted">Check an extracted value against the source.</span></div>'+btn('Review statements','data-go="documents"')+'</div>':'')+
+  '<div class="reviewbar" id="statement-review-notice"'+(reviewCount()?'':' hidden')+'><span class="alerticon" aria-hidden="true">!</span><div><strong id="statement-review-count">'+reviewNotice(reviewCount())+'</strong> <span class="muted">Check an extracted value against the source.</span></div>'+btn('Review statements','data-go="documents"')+'</div>'+
   (pendingMatches()?'<div class="reviewbar"><span class="alerticon" aria-hidden="true">⇄</span><div><strong>'+pendingMatches()+' matches to review</strong> <span class="muted">Check possible transfers and card repayments.</span></div>'+btn('Review matches','data-go="reconciliation"')+'</div>':'')+
   '<div class="metrics"><section class="card metric accent"><dl><dt>Recorded spending</dt><dd>'+money(total)+'</dd></dl><small>'+expenses.length+(expenses.length===1?' accepted purchase':' accepted purchases')+'</small></section>'+
   '<section class="card metric"><dl><dt>Recorded income</dt><dd>'+money(sum(income(records)))+'</dd></dl><small>'+income(records).length+(income(records).length===1?' identified income entry':' identified income entries')+'</small></section>'+
@@ -161,15 +181,15 @@ function overview() {
 function documents() {
   return title('Documents','Upload bank and credit card statements and track their progress.',upload)+
   '<section class="card"><h2>Statement library</h2><div class="tablewrap"><table><thead><tr><th>File</th><th>Account</th><th>Uploaded</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
-  [...statements].reverse().sort((a,b)=>b.upload.localeCompare(a.upload)).map(item=>'<tr><td><button data-document="'+item.id+'">'+esc(item.name)+'</button></td><td>'+esc(item.card)+'</td><td>'+date(item.upload)+'</td><td>'+pill(item.status)+'</td><td>'+
-  textBtn(item.status==='Needs review'?'Review':item.status==='Failed'?'See error':'Details','data-document="'+item.id+'"')+'</td></tr>').join('')+'</tbody></table></div></section>';
+  [...statements].reverse().sort((a,b)=>b.upload.localeCompare(a.upload)).map(item=>'<tr><td><button data-document="'+item.id+'">'+esc(item.name)+'</button></td><td>'+esc(item.card)+'</td><td>'+date(item.upload)+'</td><td>'+'<span data-document-status="'+item.id+'">'+statementStatus(item)+'</span></td><td>'+
+  textBtn(statementAction(item),'data-document="'+item.id+'" data-document-action="'+item.id+'"')+'</td></tr>').join('')+'</tbody></table></div></section>';
 }
 function matchingRows() {
   return rows.filter(row=>(!filter||row.category===filter)&&(!transactionPeriod||monthOf(row)===transactionPeriod)&&(!transactionAccount||accountOf(row)===transactionAccount)&&(!transactionMethod||row.method===transactionMethod)&&row.merchant.toLowerCase().includes(search.trim().toLowerCase())).sort((a,b)=>b.when.localeCompare(a.when));
 }
 function transactions() {
   return title('Transactions','Search accepted entries and verify them against their statements.')+
-  '<section class="card"><div class="filters"><label class="sr" for="search">Search merchants</label><input id="search" value="'+esc(search)+'" placeholder="Search merchants"><label class="sr" for="category">Category</label><select id="category">'+options(['All categories',...Object.keys(categories)],filter||'All categories')+'</select><label class="sr" for="tx-period">Month</label><select id="tx-period">'+options(['All months',...periods],transactionPeriod||'All months')+'</select>'+
+  '<section class="card"><div class="filters"><label class="sr" for="search">Search merchants</label><input id="search" value="'+esc(search)+'" placeholder="Search merchants"><label class="sr" for="category">Category</label><select id="category">'+options(['All categories',...Object.keys(categories)],filter||'All categories')+'</select><label class="sr" for="tx-period">Month</label><select id="tx-period">'+options(['All months',...reportingPeriods()],transactionPeriod||'All months')+'</select>'+
   '<label class="sr" for="tx-account">Transaction account</label><select id="tx-account">'+accountOptions(transactionAccount)+'</select><label class="sr" for="tx-method">Transaction payment method</label><select id="tx-method">'+options(['All payment methods',...methods],transactionMethod||'All payment methods')+'</select></div><div id="tx-results">'+transactionTable(matchingRows())+'</div></section>';
 }
 function bank() {
@@ -178,7 +198,7 @@ function bank() {
     const latest = documents.find(item=>item.status==='Accepted' && item.closing!==undefined);
     return '<section class="card"><div class="heading"><h2>'+esc(account.name)+'</h2>'+textBtn('View transactions','data-open-account="'+id+'"')+'</div>'+
     (latest?'<p class="caption">Statement period 1–31 October 2026 · INR</p><div class="grid" style="margin:16px 0"><div class="evidence"><h3>'+money(latest.opening)+'</h3><p class="caption">Opening balance</p></div><div class="evidence"><h3>'+money(latest.closing)+'</h3><p class="caption">Closing balance · '+date(latest.close)+'</p></div></div>':'<p class="sub">No available statement balances.</p>')+
-    '<h3>Statements</h3>'+documents.map(item=>'<div class="heading">'+textBtn(esc(item.name),'data-document="'+item.id+'"')+pill(item.status)+'</div>').join('')+'</section>';
+    '<h3>Statements</h3>'+documents.map(item=>'<div class="heading">'+textBtn(esc(item.name),'data-document="'+item.id+'"')+'<span data-document-status="'+item.id+'">'+statementStatus(item)+'</span></div>').join('')+'</section>';
   }).join('')+'</div>';
 }
 function reconciliation() {
@@ -277,13 +297,25 @@ function sourceRecord(id) {
 function docDetails(id) {
   const item = documentFor(id);
   dialog.dataset.document = id;
+  modal(esc(item.name),'<p class="sub">'+esc(item.card)+' · <span id="document-date">'+documentDate(item)+'</span></p><div id="document-state">'+documentState(item)+'</div>');
+}
+function documentDate(item) {
+  return (item.status==='Uploading'?'Upload started ':'Uploaded ')+date(item.upload);
+}
+function documentState(item) {
   let details = '';
-  if (item.status==='Failed') details = '<div class="paper"><h3>Statement format unsupported</h3><p class="sub">Choose a supported statement format. This sample scan could not be read.</p></div>'+upload;
-  if (item.status==='Uploaded') details = '<div class="paper"><h3>Processing complete</h3><p class="sub">The sample file was saved and contained no new transactions.</p></div>';
-  if (item.status==='Processing') details = '<p class="sub">The sample is queued for extraction. It will appear here when processing finishes.</p>';
+  if (item.status==='Failed') {
+    details = item.id==='failed'
+      ? '<div class="paper"><h3>Statement format unsupported</h3><p class="sub">Choose a supported statement format. This sample scan could not be read.</p></div>'+upload
+      : '<div class="paper"><h3>Processing temporarily unavailable</h3><p class="sub">The sample finished uploading. Retry processing to extract its transactions.</p></div>'+
+        btn('Retry processing','data-retry="'+item.id+'"',true);
+  }
+  if (item.status==='Uploading') details = '<p class="sub">Uploading the sample statement.</p>';
+  if (item.status==='Processing') details = '<p class="sub">The sample finished uploading. Extraction is in progress.</p>';
+  if (item.status==='Needs review') details = '<p class="sub">Compare the extracted transaction with the statement excerpt.</p><p>'+btn('Review transaction','data-review="'+item.id+'"',true)+'</p>';
   if (item.status==='Accepted') details = '<div class="paper"><h3>Statement summary · Page 1</h3><p class="sub">'+(item.close?'Closed '+date(item.close):'Sample card statement')+'</p>'+
-  (item.due?'<p><strong>Balance</strong> '+money(item.balance)+' INR<br><strong>Minimum due</strong> '+money(item.minimum)+' INR<br><strong>Due date</strong> '+date(item.due)+'</p>':'')+(item.opening!==undefined?'<p><strong>Opening</strong> '+money(item.opening)+' INR<br><strong>Closing</strong> '+money(item.closing)+' INR</p>':'')+'</div><h3>Accepted records</h3>'+transactionTable(rows.filter(row=>row.document===id));
-  modal(esc(item.name),'<p class="sub">'+esc(item.card)+' · Uploaded '+date(item.upload)+'</p><p>'+pill(item.status)+'</p>'+details);
+  (item.due?'<p><strong>Balance</strong> '+money(item.balance)+' INR<br><strong>Minimum due</strong> '+money(item.minimum)+' INR<br><strong>Due date</strong> '+date(item.due)+'</p>':'')+(item.opening!==undefined?'<p><strong>Opening</strong> '+money(item.opening)+' INR<br><strong>Closing</strong> '+money(item.closing)+' INR</p>':'')+'</div><h3>Accepted records</h3>'+transactionTable(rows.filter(row=>row.document===item.id));
+  return '<p>'+statementStatus(item)+'</p>'+details;
 }
 function review(id) {
   const item = documentFor(id);
@@ -296,30 +328,73 @@ function review(id) {
 }
 function uploadDialog() {
   delete dialog.dataset.document;
-  modal('Upload a statement','<p class="sub">Choose a synthetic statement to preview the upload and processing states.</p><div class="form"><label>Statement type<select id="sample-type"><option value="current">Bank statement</option><option value="everyday">Credit card statement</option></select></label><div>'+btn('Upload sample statement','data-sample',true)+'</div></div><p class="notice" id="upload-feedback" role="status"></p>');
+  modal('Upload a statement','<p class="sub">Choose a synthetic statement to preview upload and review.</p>'+
+    '<div class="form"><label>Statement type<select id="sample-type"><option value="current">Bank statement</option><option value="everyday">Credit card statement</option></select></label>'+
+    '<label class="sample-failure"><input type="checkbox" id="sample-failure">Simulate a temporary processing failure</label>'+
+    '<div>'+btn('Upload sample statement','data-sample',true)+'</div></div>'+
+    '<p class="notice" id="upload-feedback" role="status"></p><div id="upload-recovery"></div>');
 }
 function simulateUpload() {
-  const account=$('sample-type').value;
-  const id='nov-'+account;
+  const account = $('sample-type').value;
+  const id = 'nov-'+account;
   if (documentFor(id)) {
-    $('upload-feedback').textContent='This sample was already uploaded. Open Documents to view its status.';
+    $('upload-feedback').textContent = 'This sample is already in the statement library.';
+    $('upload-recovery').innerHTML = textBtn('View existing statement','data-existing-document="'+id+'"');
     return;
   }
-  const name=account==='current'?'November 2026 sample bank statement.pdf':'November 2026 sample credit card statement.pdf';
-  statements.push({id,name,card:accounts[account].name,account,status:'Processing',upload:'2026-11-05'});
+
+  const sample = sampleUploads[account];
+  const item = {id,name:sample.name,card:accounts[account].name,account,status:'Uploading',progress:0,upload:'2026-11-30',close:'2026-11-30'};
+  const fail = $('sample-failure').checked;
+  statements.push(item);
+
   dialog.close();
   go('documents');
-  $('live').textContent='Sample statement uploaded. Processing.';
-  setTimeout(()=>{
-    documentFor(id).status='Uploaded';
-    if (auth && ['documents','bank'].includes(view)) {
-      const focused=document.activeElement.dataset.document;
-      render();
-      if (focused) $('main').querySelector('[data-document="'+focused+'"]')?.focus();
+  $('main').querySelector('[data-document="'+id+'"]').focus();
+  $('live').textContent = 'Uploading '+item.name+'.';
+  setTimeout(() => {
+    item.progress = 50;
+    refreshDocumentStatus(item);
+  },700);
+  setTimeout(() => processSample(item, fail),1400);
+}
+function processSample(item, fail=false) {
+  item.status = 'Processing';
+  refreshDocumentStatus(item, 'Sample uploaded. Processing statement.');
+  setTimeout(() => {
+    if (fail) {
+      item.status = 'Failed';
+      refreshDocumentStatus(item, 'Processing temporarily unavailable. Open the statement to retry.');
+      return;
     }
-    if (dialog.open && dialog.dataset.document===id) docDetails(id);
-    $('live').textContent='Sample statement processing complete. No new transactions found.';
-  },2200);
+
+    const {merchant,amount,sourceAmount,category,method,direction} = sampleUploads[item.account];
+    candidates[item.id] = {id:item.id+'-transaction',when:'2026-11-20',merchant,amount,sourceAmount,category,method,direction,document:item.id,page:2,purpose:'Expense'};
+    item.status = 'Needs review';
+    refreshDocumentStatus(item, 'Statement processing complete. A transaction is ready to review.');
+  },1800);
+}
+function refreshDocumentStatus(item, announcement) {
+  if (!auth) return;
+  const main = $('main');
+  const status = main.querySelector('[data-document-status="'+item.id+'"]');
+  const action = main.querySelector('[data-document-action="'+item.id+'"]');
+  if (status) status.innerHTML = statementStatus(item);
+  if (action) action.textContent = statementAction(item);
+
+  const reviewBanner = $('statement-review-notice');
+  if (reviewBanner && item.status==='Needs review') {
+    $('statement-review-count').textContent = reviewNotice(reviewCount());
+    reviewBanner.hidden = false;
+  }
+
+  const details = dialog.open && dialog.dataset.document===item.id ? $('document-state') : null;
+  if (details) {
+    if (details.contains(document.activeElement)) dialog.querySelector('[data-close]').focus();
+    $('document-date').textContent = documentDate(item);
+    details.innerHTML = documentState(item);
+  }
+  if (announcement) $('live').textContent = announcement;
 }
 function signInScreen(register=false) {
   auth = false;
@@ -349,6 +424,12 @@ document.addEventListener('click',event=>{
     if (documentFor(d.document).status==='Needs review') review(d.document);
     else docDetails(d.document);
   }
+  if (d.existingDocument) docDetails(d.existingDocument);
+  if (d.review) review(d.review);
+  if (d.retry) {
+    const item = documentFor(d.retry);
+    if (item?.status==='Failed') processSample(item);
+  }
   if (d.record) record(d.record);
   if (d.sourceRecord) sourceRecord(d.sourceRecord);
   if (d.upload !== undefined) uploadDialog();
@@ -361,6 +442,10 @@ document.addEventListener('click',event=>{
 dialog.addEventListener('close',()=>{delete dialog.dataset.document;});
 document.addEventListener('change',event=>{
   const {id,value} = event.target;
+  if (id==='sample-type'){
+    $('upload-feedback').textContent = '';
+    $('upload-recovery').replaceChildren();
+  }
   if (id==='period'){period=value;render();$('period').focus();}
   if (id==='overview-account'){overviewAccount=value;render();$('overview-account').focus();}
   if (id==='overview-method'){overviewMethod=value==='All payment methods'?'':value;render();$('overview-method').focus();}
