@@ -1,172 +1,195 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createDemoApi, type DemoOverview, type DemoScenario, type TransactionDirection } from "../../lib/demo/api";
-import styles from "./preview.module.css";
+import type { DemoScenario } from "../../lib/demo/api";
+import { WorkspaceContent, type WorkspaceView } from "./workspace-content";
+import styles from "./shell.module.css";
 
-type Result =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "loaded"; data: DemoOverview };
+type View = WorkspaceView | "settings";
+const navigation: { view: View; label: string; icon: string }[] = [
+  { view: "overview", label: "Overview", icon: "▦" },
+  { view: "transactions", label: "Transactions", icon: "≡" },
+  { view: "bank", label: "Bank accounts", icon: "▥" },
+  { view: "cards", label: "Credit cards", icon: "▱" },
+  { view: "settings", label: "Settings", icon: "⚙" },
+];
 
-const options: { value: DemoScenario; label: string }[] = [
+const scenarios: { value: DemoScenario; label: string }[] = [
   { value: "success", label: "Sample data" },
   { value: "empty", label: "Empty workspace" },
   { value: "error", label: "Simulated failure" },
 ];
 
-const directions: Record<TransactionDirection, string> = {
-  inflow: "Bank inflow",
-  outflow: "Bank outflow",
-  "liability-increase": "Card balance increase",
-  "liability-decrease": "Card balance decrease",
-};
+const profileName = "Alex Morgan";
+const signOutKey = "finsight-demo-signed-out";
 
-function formatMoney(amountMinor: number, currency: string) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(amountMinor / 100);
+function Brand() {
+  return (
+    <div className={styles.brand}>
+      <span className={styles.mark} aria-hidden="true"><span /><span /><span /></span>
+      FinSight
+    </div>
+  );
 }
 
-function DemoRecords({ data }: { data: DemoOverview }) {
-  const groups = [
-    {
-      label: "Bank statement balances",
-      records: data.bankAccounts.map(({ id, name, maskedNumber, balanceMinor, balanceAsOf, currency }) => ({
-        id, name: `${name} ${maskedNumber}`, value: formatMoney(balanceMinor, currency), asOf: balanceAsOf,
-      })),
-    },
-    {
-      label: "Card statement balances",
-      records: data.creditCards.map(({ id, name, maskedNumber, statementBalanceMinor, currency }) => ({
-        id, name: `${name} ${maskedNumber}`, value: formatMoney(statementBalanceMinor, currency), asOf: null,
-      })),
-    },
-    {
-      label: "Outstanding loan principal",
-      records: data.loans.map(({ id, name, outstandingMinor, outstandingAsOf, currency }) => ({
-        id, name, value: formatMoney(outstandingMinor, currency), asOf: outstandingAsOf,
-      })),
-    },
-  ];
+function DemoLabel() {
+  return <span className={styles.demo}>Demo mode · Sample workspace</span>;
+}
 
-  if (groups.every(({ records }) => records.length === 0) && data.transactions.length === 0) {
-    return <p className="panel" role="status">This demo workspace has no financial records.</p>;
-  }
-
-  const latestTransactions = [...data.transactions]
-    .sort((first, second) => second.date.localeCompare(first.date))
-    .slice(0, 5);
-
+function Settings({ scenario, onScenarioChange, onSignOut }: {
+  scenario: DemoScenario;
+  onScenarioChange: (scenario: DemoScenario) => void;
+  onSignOut: () => void;
+}) {
   return (
     <>
-      <div className={styles.grid}>
-        {groups.map(({ label, records }) => (
-          <section className="panel" key={label}>
-            <h2>{label}</h2>
-            {records.length === 0 ? <p>No records</p> : (
-              <dl className={styles.records}>
-                {records.map(({ id, name, value, asOf }) => (
-                  <div key={id}>
-                    <dt>{name}</dt>
-                    <dd>
-                      {value}
-                      {asOf && <small className={styles.detail}>As of <time dateTime={asOf}>{asOf}</time></small>}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </section>
-        ))}
+      <div className={styles.intro}>
+        <h1>Settings</h1>
+        <p>Manage access to your personal workspace.</p>
       </div>
-      <section className="panel">
-        <h2>Recent transactions</h2>
-        {latestTransactions.length === 0 ? <p>No transactions</p> : (
-          <table className={styles.transactions}>
-            <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Amount</th></tr></thead>
-            <tbody>
-              {latestTransactions.map(({ id, date, name, amountMinor, currency, direction }) => {
-                const negative = direction === "outflow" || direction === "liability-decrease";
-                return (
-                  <tr key={id}>
-                    <td><time dateTime={date}>{date}</time></td>
-                    <td>{name}<small className={styles.detail}>{directions[direction]}</small></td>
-                    <td>{formatMoney(negative ? -amountMinor : amountMinor, currency)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <div className={styles.settings}>
+        <section className={styles.card} aria-labelledby="demo-account">
+          <h2 id="demo-account">Account</h2>
+          <p>{profileName} · Sample profile</p>
+          <button className={styles.button} type="button" onClick={onSignOut}>Sign out of demo</button>
+        </section>
+        <section className={styles.card} aria-labelledby="demo-scenarios">
+          <h2 id="demo-scenarios">Demo data</h2>
+          <p>Choose which response the simulated API returns when you open a screen.</p>
+          <fieldset className={styles.scenarios}>
+            <legend>Response scenario</legend>
+            {scenarios.map(({ value, label }) => (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name="scenario"
+                  value={value}
+                  checked={scenario === value}
+                  onChange={() => onScenarioChange(value)}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+        </section>
+      </div>
     </>
   );
 }
 
 export function DemoPreview() {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [view, setView] = useState<View>("overview");
   const [scenario, setScenario] = useState<DemoScenario>("success");
-  const [result, setResult] = useState<Result>({ status: "loading" });
-  const sampleOption = useRef<HTMLInputElement>(null);
+  const content = useRef<HTMLElement>(null);
+  const continueButton = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef(false);
 
   useEffect(() => {
-    let current = true;
-    createDemoApi({ scenario }).getOverview().then(
-      (data) => { if (current) setResult({ status: "loaded", data }); },
-      () => { if (current) setResult({ status: "error" }); },
-    );
-    return () => { current = false; };
-  }, [scenario]);
+    try {
+      setSignedIn(sessionStorage.getItem(signOutKey) !== "true");
+    } catch {
+      // The sample workspace still works when browser storage is disabled.
+      setSignedIn(true);
+    }
+  }, []);
 
-  function selectScenario(next: DemoScenario) {
-    if (next === scenario) return;
-    setResult({ status: "loading" });
-    setScenario(next);
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    pendingFocus.current = false;
+    const target = signedIn ? content.current : continueButton.current;
+    target?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [signedIn, view]);
+
+  function navigate(next: View) {
+    if (next === view) return;
+    pendingFocus.current = true;
+    setView(next);
   }
 
-  return (
-    <>
-      <header className="bar">
-        <span className="brand">FinSight</span>
-        <span className={styles.badge}>Demo mode</span>
-      </header>
-      <main className="workspace">
-        <h1>Sample financial workspace</h1>
-        <p>All financial records are synthetic. This demo uses a simulated API.</p>
+  function restoreSample() {
+    setScenario("success");
+    content.current?.focus({ preventScroll: true });
+  }
 
-        <fieldset className={styles.scenarios}>
-          <legend>Response scenario</legend>
-          {options.map(({ value, label }) => (
-            <label key={value}>
-              <input
-                type="radio"
-                name="scenario"
-                value={value}
-                checked={scenario === value}
-                ref={value === "success" ? sampleOption : undefined}
-                onChange={() => selectScenario(value)}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
+  function changeSession(active: boolean) {
+    try {
+      if (active) sessionStorage.removeItem(signOutKey);
+      else sessionStorage.setItem(signOutKey, "true");
+    } catch {
+      // Keep sign-in and sign-out usable for the current page.
+    }
+    pendingFocus.current = true;
+    setSignedIn(active);
+    setView("overview");
+    setScenario("success");
+  }
 
-        {result.status === "loading" && <p className="panel" role="status">Loading sample financial records…</p>}
-        {result.status === "error" && (
-          <section className="panel">
-            <h2 role="alert">The simulated API could not load the workspace.</h2>
-            <button
-              className="button secondary"
-              type="button"
-              onClick={() => {
-                selectScenario("success");
-                sampleOption.current?.focus();
-              }}
-            >
-              Restore sample data
-            </button>
-          </section>
-        )}
-        {result.status === "loaded" && <DemoRecords data={result.data} />}
+  if (signedIn === null) {
+    return <main className={styles.opening} role="status">Opening demo workspace…</main>;
+  }
+
+  if (!signedIn) {
+    return (
+      <main className={styles.signInPage}>
+        <section className={`${styles.signIn} ${styles.card}`} aria-labelledby="demo-sign-in">
+          <div className={styles.signInBrand}><Brand /><DemoLabel /></div>
+          <h1 id="demo-sign-in">Sign in to FinSight</h1>
+          <p>Sign-in is simulated for this sample workspace. No credentials are needed.</p>
+          <button
+            className={`${styles.button} ${styles.primary}`}
+            type="button"
+            ref={continueButton}
+            onClick={() => changeSession(true)}
+          >
+            Continue as {profileName}
+          </button>
+        </section>
       </main>
-    </>
+    );
+  }
+
+  const activePage = navigation.find((item) => item.view === view);
+
+  return (
+    <div className={styles.shell}>
+      <a className={styles.skip} href="#demo-main">Skip to content</a>
+      <aside className={styles.rail}>
+        <Brand />
+        <nav className={styles.nav} aria-label="Main navigation">
+          {navigation.map(({ view: destination, label, icon }) => (
+            <button
+              key={destination}
+              type="button"
+              aria-current={view === destination ? "page" : undefined}
+              onClick={() => navigate(destination)}
+            >
+              <span className={styles.navIcon} aria-hidden="true">{icon}</span>
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className={styles.railFoot}>
+          <button className={styles.profile} type="button" onClick={() => navigate("settings")}>
+            <span className={styles.avatar} aria-hidden="true">AM</span>
+            <span>{profileName}<small>Personal workspace</small></span>
+          </button>
+        </div>
+      </aside>
+      <div>
+        <header className={styles.top}>
+          <strong>{activePage?.label}</strong>
+          <DemoLabel />
+        </header>
+        <main id="demo-main" className={styles.content} ref={content} tabIndex={-1}>
+          {view === "settings" ? (
+            <Settings scenario={scenario} onScenarioChange={setScenario} onSignOut={() => changeSession(false)} />
+          ) : (
+            <WorkspaceContent view={view} scenario={scenario} navigate={navigate} restoreSample={restoreSample} />
+          )}
+        </main>
+      </div>
+    </div>
   );
 }
