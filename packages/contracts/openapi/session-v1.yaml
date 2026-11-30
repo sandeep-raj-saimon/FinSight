@@ -2,10 +2,30 @@ openapi: 3.1.0
 info:
   title: FinSight M0 Session API
   version: 0.1.0
-  description: Draft Go API contract for the Next.js web server. Auth0 Universal Login and local sign-out are web flows.
+  description: Go API contract for Next.js session operations and service health probes. Auth0 Universal Login and local sign-out are web flows.
 security:
   - Auth0AccessToken: []
 paths:
+  /healthz:
+    get:
+      operationId: getLiveness
+      summary: Check that the API listener is responding
+      description: This probe does not contact dependencies.
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/ProbeOK'
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Check whether the API can serve session requests
+      description: Checks identity database availability and runtime access required for lookup and bootstrap, with a bounded timeout.
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/ProbeOK'
+        '503':
+          $ref: '#/components/responses/ProbeUnavailable'
   /api/v1/session/bootstrap:
     post:
       operationId: bootstrapSession
@@ -55,7 +75,7 @@ components:
       description: Auth0 user access token issued for the configured FinSight API audience and web client.
   headers:
     NoStore:
-      description: Session responses must never be stored by caches.
+      description: API responses must never be stored by caches.
       required: true
       schema:
         type: string
@@ -109,6 +129,36 @@ components:
           kind: personal
           role: owner
   responses:
+    ProbeOK:
+      description: The probe succeeded.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [status]
+            properties:
+              status:
+                type: string
+                const: ok
+    ProbeUnavailable:
+      description: The API is temporarily unable to serve session requests.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [status]
+            properties:
+              status:
+                type: string
+                const: unavailable
     SessionCreated:
       description: The user, personal workspace and owner membership were created.
       headers:

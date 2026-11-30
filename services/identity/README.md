@@ -61,3 +61,10 @@ go run ./cmd/finsight-api
 The API listens on `127.0.0.1:8080` by default. It expects a FinSight access token and returns private, uncached session responses. The setup guide for the [Next.js app](../../apps/web/README.md) covers hosted sign-in, token settings and local sign-out.
 
 For Go verification, run `go vet ./...`, `go test -race ./...` and `go build ./...` from this directory. Set `FINSIGHT_IDENTITY_TEST_DATABASE_URL` against a separate disposable PostgreSQL database with the identity migration applied to include the concurrent provisioning and membership tests. These tests create synthetic rows.
+
+## Health probes
+
+- `GET /healthz` returns `200` when the API listener responds. Use it for liveness so a database outage after startup does not trigger API restarts. The API still checks the database before opening its listener.
+- `GET /readyz` returns `200` when the identity database is writable and the runtime role can read and insert into the required identity tables. It returns `503` if those requirements fail or the one-second check times out. Use it to decide whether to route requests to an API instance.
+
+Probes require no access token. Responses are uncached and contain only `{"status":"ok"}` or `{"status":"unavailable"}`. `HEAD` returns the same status with an empty body. Other methods return `405` with `Allow: GET, HEAD`. The API obtains and caches Auth0 signing keys as needed to verify session requests. Probe traffic stays independent of the identity provider. The [OpenAPI contract](../../packages/contracts/openapi/session-v1.yaml) defines the `GET` responses.
