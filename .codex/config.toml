@@ -1,4 +1,4 @@
 [agents]
 enabled = true
+# The primary lead session is outside this limit.
 max_concurrent_threads_per_session = 3
-max_depth = 1

@@ -4,16 +4,16 @@ FinSight turns financial statements into verifiable records and evidence-backed 
 
 ## Native Codex development
 
-- In an authorized backlog run, the primary Codex session acts as lead. Follow the [multi-agent workflow](docs/CODEX_WORKFLOW.md) to select, claim, deliver, and verify one implementation issue at a time. Continue to the next eligible issue after handing off the current one. Keep prerequisites gated on verified changes on the default branch.
+- Start a backlog run only when the user authorizes it. The primary Codex session acts as the sole lead for FinSight. Follow the [multi-agent workflow](docs/CODEX_WORKFLOW.md) to select, claim, deliver, and verify one implementation issue at a time. After handing off the current issue, continue to the next eligible issue from the verified default branch. Keep prerequisites gated on verified delivery to that branch.
 - The lead delegates independent work to the native specialists in `.codex/agents/`. Use at most three open subagent threads, including QA and review. Subagents execute their assignments and report back. They do not delegate further, claim issues, publish changes, or change GitHub state.
 - The lead assigns exclusive write paths, coordinates shared contracts and owner-specific migrations, and integrates changes. Delegate verification to QA and review to a specialist who did not implement the change. The lead owns GitHub updates and delivery.
-- Get explicit human approval before architectural changes, destructive operations, production deployments, and PR merges. Escalate conflicts with an ADR or proposed changes to service boundaries, data ownership, or product milestones. Honor the current sandbox and permission settings.
+- Get explicit human approval for the specific architectural change, destructive operation, production deployment, or PR merge before acting. Escalate conflicts with an ADR or proposed changes to service boundaries, data ownership, or product milestones. Honor the current sandbox and permission settings.
 
 ## GitHub issue lifecycle
 
 Implement one issue at a time. The lead can delegate independent subtasks within that issue. Read its scope, dependencies, and acceptance criteria. Use the **Status** field on the [FinSight Engineering project](https://github.com/users/sandeep-raj-saimon/projects/2/views/1) for every issue you pick up.
 
-1. Before editing, add the issue to the project if needed and set its status to **In Progress**. Verify the saved status.
+1. Before editing, verify ownership, add the issue to the project if needed, and set its status to **In Progress**. Verify the saved status and record the claim and branch as described in the workflow.
 2. Reference the issue in the delivery commit or pull request. If acceptance still depends on review, checks, or additional work, keep the issue open. Use **In Review** while awaiting a required review.
 3. Once the acceptance criteria and required checks are satisfied and the changes are on the default branch, set the project status to **Done** and verify it. Then close the GitHub issue as **Completed** and verify the closure. Use a plain issue reference such as `Refs #10` when a pull request or commit would otherwise auto-close the issue before the status update.
 4. If a status update or closure fails, report the issue and the outstanding update. On retry, verify the current status and resume from the first incomplete step.
