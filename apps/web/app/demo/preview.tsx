@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { DemoScenario } from "../../lib/demo/api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createDemoWorkspace, type DemoScenario, type TransactionFilters } from "../../lib/demo/api";
 import { WorkspaceContent, type WorkspaceView } from "./workspace-content";
 import styles from "./shell.module.css";
 
@@ -81,6 +81,9 @@ export function DemoPreview() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [view, setView] = useState<View>("overview");
   const [scenario, setScenario] = useState<DemoScenario>("success");
+  const [workspace, setWorkspace] = useState(createDemoWorkspace);
+  const [transactions, setTransactions] = useState<{ filters: TransactionFilters; recordId?: string }>({ filters: {} });
+  const api = useMemo(() => workspace({ scenario }), [workspace, scenario]);
   const content = useRef<HTMLElement>(null);
   const continueButton = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef(false);
@@ -102,8 +105,9 @@ export function DemoPreview() {
     window.scrollTo({ top: 0 });
   }, [signedIn, view]);
 
-  function navigate(next: View) {
+  function navigate(next: View, filters?: TransactionFilters, recordId?: string) {
     if (next === view) return;
+    if (next === "transactions") setTransactions({ filters: filters ?? {}, recordId });
     pendingFocus.current = true;
     setView(next);
   }
@@ -122,6 +126,7 @@ export function DemoPreview() {
     }
     pendingFocus.current = true;
     setSignedIn(active);
+    if (!active) setWorkspace(() => createDemoWorkspace());
     setView("overview");
     setScenario("success");
   }
@@ -186,7 +191,8 @@ export function DemoPreview() {
           {view === "settings" ? (
             <Settings scenario={scenario} onScenarioChange={setScenario} onSignOut={() => changeSession(false)} />
           ) : (
-            <WorkspaceContent view={view} scenario={scenario} navigate={navigate} restoreSample={restoreSample} />
+            <WorkspaceContent view={view} key={scenario} api={api} navigate={navigate} restoreSample={restoreSample}
+              transactionFilters={transactions.filters} transactionRecordId={transactions.recordId} />
           )}
         </main>
       </div>
