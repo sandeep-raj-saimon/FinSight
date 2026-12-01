@@ -1,0 +1,65 @@
+.workspace {
+  display: grid;
+  gap: 14px;
+}
+
+.filters {
+  margin: 0;
+  gap: 10px 16px;
+}
+
+.filters label {
+  display: grid;
+  gap: 5px;
+  max-width: 100%;
+}
+
+.filters label span {
+  color: var(--quiet);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.filters select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.metrics > div {
+  padding: 11px 13px;
+  border: 1px solid #dae6d8;
+  border-radius: 9px;
+  background: #edf3eb;
+}
+
+.metrics dt {
+  color: var(--quiet);
+  font-size: 0.82rem;
+}
+
+.metrics dd {
+  margin: 3px 0 0;
+  font-size: 1.2rem;
+  font-weight: 640;
+}
+
+.metrics .metricNote {
+  color: var(--quiet);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.summary {
+  margin-bottom: 0;
+}
+
+.activityFilter {
+  margin: 13px 0 8px;
+}
