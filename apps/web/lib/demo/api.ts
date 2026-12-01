@@ -1,4 +1,5 @@
 import { acceptBankReview, readBankWorkspace, type AcceptedBankReview } from "./bank-workspace.ts";
+import { readCreditCardWorkspace } from "./credit-card-workspace.ts";
 import { buildDashboard } from "./dashboard.ts";
 import { populatedOverview } from "./fixtures.ts";
 import { DemoTransactionError, demoTransactionCategories, queryTransactions, readTransactionDetail } from "./transactions.ts";
@@ -21,6 +22,9 @@ export type {
   DemoBankReviewInput,
   DemoBankReviewReceipt,
   DemoBankStatement,
+  DemoCreditCard,
+  DemoCreditCardActivity,
+  DemoCreditCardCycle,
   DemoCategoryRevision,
   DemoOverview,
   DemoScenario,
@@ -105,6 +109,7 @@ export function createDemoWorkspace() {
         });
       },
       listCreditCards: () => request((overview) => overview.creditCards),
+      getCreditCardWorkspace: () => request(readCreditCardWorkspace),
       listLoans: () => request((overview) => overview.loans),
       listTransactions: () => request((overview) => overview.transactions),
       getTransactionPage: (filters) => {

@@ -203,6 +203,21 @@ export interface DemoBankReviewEvidence {
   acceptedCategory: DashboardCategory;
 }
 
+export interface DemoCreditCardActivity {
+  records: Transaction[];
+  spendingMinor: number;
+  paymentsMinor: number;
+}
+
+export interface DemoCreditCardCycle extends CardStatement {
+  activity: DemoCreditCardActivity;
+}
+
+export interface DemoCreditCard extends Omit<CreditCard, "statementBalanceMinor" | "statements"> {
+  statements: DemoCreditCardCycle[];
+  sinceLatestStatement: DemoCreditCardActivity;
+}
+
 export interface DemoApi {
   getOverview(): Promise<DemoOverview>;
   getDashboard(filters?: DashboardFilters): Promise<DemoDashboard>;
@@ -210,6 +225,7 @@ export interface DemoApi {
   getBankWorkspace(): Promise<DemoBankAccount[]>;
   reviewBankStatement(statementId: string, input: DemoBankReviewInput): Promise<DemoBankReviewReceipt>;
   listCreditCards(): Promise<CreditCard[]>;
+  getCreditCardWorkspace(): Promise<DemoCreditCard[]>;
   listLoans(): Promise<Loan[]>;
   listTransactions(): Promise<Transaction[]>;
   getTransactionPage(filters?: TransactionFilters): Promise<DemoTransactionPage>;
