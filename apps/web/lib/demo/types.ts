@@ -124,6 +124,37 @@ export interface DemoDashboard {
   currency: Currency;
 }
 
+export interface TransactionFilters extends DashboardFilters {
+  search?: string;
+  page?: number;
+  purpose?: Transaction["purpose"];
+}
+
+export interface DemoTransactionPage {
+  records: Transaction[];
+  total: number;
+  page: number;
+  pageCount: number;
+  workspaceEmpty: boolean;
+  months: string[];
+  accounts: DemoDashboard["accounts"];
+  methods: Transaction["method"][];
+  categories: DashboardCategory[];
+  purposes: Transaction["purpose"][];
+}
+
+export interface DemoCategoryRevision {
+  from: DashboardCategory;
+  to: DashboardCategory;
+}
+
+export interface DemoTransactionDetail {
+  transaction: Transaction;
+  account: DemoDashboard["accounts"][number];
+  statement?: StatementPeriod;
+  revisions: DemoCategoryRevision[];
+}
+
 export interface DemoApi {
   getOverview(): Promise<DemoOverview>;
   getDashboard(filters?: DashboardFilters): Promise<DemoDashboard>;
@@ -131,4 +162,7 @@ export interface DemoApi {
   listCreditCards(): Promise<CreditCard[]>;
   listLoans(): Promise<Loan[]>;
   listTransactions(): Promise<Transaction[]>;
+  getTransactionPage(filters?: TransactionFilters): Promise<DemoTransactionPage>;
+  getTransactionDetail(id: string): Promise<DemoTransactionDetail>;
+  updateTransactionCategory(id: string, category: DashboardCategory): Promise<DemoTransactionDetail>;
 }

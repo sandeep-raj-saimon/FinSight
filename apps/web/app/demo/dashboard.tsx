@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  createDemoApi,
-  type DashboardCategory,
-  type DashboardFilters,
-  type DemoDashboard,
-  type DemoScenario,
-  type Transaction,
+import type {
+  DashboardCategory,
+  DashboardFilters,
+  DemoApi,
+  DemoDashboard,
+  Transaction,
 } from "../../lib/demo/api";
+import type { WorkspaceNavigate } from "./workspace-content";
 import { formatDate, formatMonth, methods, money, TransactionTable } from "./workspace-display";
 import styles from "./preview.module.css";
 
@@ -182,11 +182,12 @@ function SpendingCharts({ data, filters, onChange }: {
   );
 }
 
-function DashboardResults({ data, filters, onChange, navigate }: {
+function DashboardResults({ data, filters, onChange, navigate, appliedFilters }: {
   data: DemoDashboard;
   filters: DashboardFilters;
   onChange: (filters: DashboardFilters) => void;
-  navigate: (view: "transactions" | "cards") => void;
+  navigate: WorkspaceNavigate;
+  appliedFilters: DashboardFilters;
 }) {
   const metrics = data.metrics;
   const month = formatMonth(data.month);
@@ -253,17 +254,18 @@ function DashboardResults({ data, filters, onChange, navigate }: {
       <section className={styles.card}>
         <div className={styles.heading}>
           <div><h2>Recent transactions</h2><p className={styles.caption}>{month} · Recorded entries</p></div>
-          <button className={styles.textbtn} type="button" onClick={() => navigate("transactions")}>View all transactions</button>
+          <button className={styles.textbtn} type="button" onClick={() => navigate("transactions", { ...appliedFilters, month: data.month })}>View transactions</button>
         </div>
-        <TransactionTable accounts={data.accounts} records={data.records.slice(0, 4)} />
+        <TransactionTable accounts={data.accounts} records={data.records.slice(0, 4)}
+          onRecord={(id) => navigate("transactions", { ...appliedFilters, month: data.month }, id)} />
       </section>
     </>
   );
 }
 
-export function Dashboard({ scenario, navigate, restoreSample }: {
-  scenario: DemoScenario;
-  navigate: (view: "transactions" | "cards") => void;
+export function Dashboard({ api, navigate, restoreSample }: {
+  api: DemoApi;
+  navigate: WorkspaceNavigate;
   restoreSample: () => void;
 }) {
   const [filters, setFilters] = useState<DashboardFilters>({});
@@ -272,12 +274,12 @@ export function Dashboard({ scenario, navigate, restoreSample }: {
 
   useEffect(() => {
     let current = true;
-    createDemoApi({ scenario }).getDashboard(filters).then(
+    api.getDashboard(filters).then(
       (data) => { if (current) setResult({ filters, data }); },
       () => { if (current) setFailed(true); },
     );
     return () => { current = false; };
-  }, [filters, scenario]);
+  }, [filters, api]);
 
   if (failed) {
     return <section className={styles.card} aria-label="Demo API error">
@@ -296,7 +298,8 @@ export function Dashboard({ scenario, navigate, restoreSample }: {
         {updating ? "Updating dashboard…" : `Dashboard updated for ${formatMonth(result.data.month)}.`}
       </p>
       <div aria-busy={updating}>
-        <DashboardResults data={result.data} filters={filters} onChange={setFilters} navigate={navigate} />
+        <DashboardResults data={result.data} filters={filters} appliedFilters={result.filters}
+          onChange={setFilters} navigate={navigate} />
       </div>
     </>
   );

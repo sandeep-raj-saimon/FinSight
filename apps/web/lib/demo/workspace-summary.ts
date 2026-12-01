@@ -1,5 +1,11 @@
 import type { DemoOverview, StatementPeriod } from "./types.ts";
 
+export function validateReportingMonth(month?: string): void {
+  if (month !== undefined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    throw new RangeError("Reporting month must be YYYY-MM.");
+  }
+}
+
 export function reportingMonths(overview: DemoOverview): string[] {
   const months = new Set(overview.transactions.map(({ date }) => date.slice(0, 7)));
   const statements = [...overview.bankAccounts, ...overview.creditCards].flatMap<StatementPeriod>(({ statements }) => statements);

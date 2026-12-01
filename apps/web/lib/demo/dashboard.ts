@@ -1,5 +1,5 @@
 import type { DashboardCategory, DashboardFilters, DemoDashboard, DemoOverview, StatementPeriod, Transaction } from "./types.ts";
-import { defaultReportingMonth, reportingMonths, summarizeMonth } from "./workspace-summary.ts";
+import { defaultReportingMonth, reportingMonths, summarizeMonth, validateReportingMonth } from "./workspace-summary.ts";
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -53,9 +53,7 @@ export function buildDashboard(overview: DemoOverview, filters: DashboardFilters
   const { accountId, method, category } = filters;
   const months = reportingMonths(overview);
   const month = filters.month ?? defaultReportingMonth(overview);
-  if (filters.month !== undefined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(filters.month)) {
-    throw new RangeError("Reporting month must be YYYY-MM.");
-  }
+  validateReportingMonth(filters.month);
 
   const accounts = [
     ...overview.bankAccounts.map(({ id, name, maskedNumber }) => ({ id, name, maskedNumber, kind: "bank" as const })),

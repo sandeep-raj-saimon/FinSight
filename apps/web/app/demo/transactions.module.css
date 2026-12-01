@@ -1,0 +1,69 @@
+.filters input {
+  width: min(100%, 14rem);
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid #d6e1d8;
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.89rem;
+}
+
+.filters label { max-width: 100%; }
+.button, .select {
+  min-height: 35px;
+  padding: 5px 12px;
+  border: 1px solid #d6e1d8;
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.89rem;
+}
+
+.button { font-weight: 600; cursor: pointer; }
+.button:hover:not([aria-disabled="true"]) { background: var(--accent); }
+.button[aria-disabled="true"] { color: var(--quiet); background: #f2f5ef; cursor: default; }
+.summary { margin: 0 0 12px; color: var(--quiet); font-size: 0.86rem; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding-top: 13px; font-size: 0.88rem; }
+
+.dialog {
+  width: min(620px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  padding: 23px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 16px 75px #0c241c44;
+  overflow-wrap: anywhere;
+}
+
+.dialog::backdrop { background: #12292088; }
+.dialogHeader { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 10px; }
+.dialogHeader h2 { margin: 0; font-size: 1.25rem; }
+.dialog h3 { margin: 0 0 5px; font-size: 1rem; }
+.details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 14px 0; font-size: 0.9rem; }
+.details dt { color: var(--quiet); }
+.details dd { margin: 0; font-weight: 600; }
+
+.evidence {
+  margin: 15px 0;
+  padding: 13px 15px;
+  border: 1px solid #dae6d8;
+  border-radius: 9px;
+  background: #edf3eb;
+  font-size: 0.89rem;
+}
+
+.evidence p, .evidence dl { margin-bottom: 0; }
+.correction { margin-top: 15px; }
+.correction ol { margin: 0; padding-left: 22px; font-size: 0.88rem; }
+.correction p[role] { margin: 7px 0 0; font-size: 0.88rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; font-size: 0.89rem; }
+
+@media (max-width: 500px) {
+  .dialog { padding: 16px; }
+  .details { gap: 6px 8px; }
+}
