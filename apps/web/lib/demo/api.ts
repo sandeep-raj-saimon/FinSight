@@ -1,3 +1,4 @@
+import { buildDashboard } from "./dashboard.ts";
 import { populatedOverview } from "./fixtures.ts";
 import type { DemoApi, DemoOverview, DemoScenario } from "./types.ts";
 
@@ -6,6 +7,9 @@ export type {
   BankStatement,
   CardStatement,
   CreditCard,
+  DashboardCategory,
+  DashboardFilters,
+  DemoDashboard,
   DemoApi,
   DemoOverview,
   DemoScenario,
@@ -48,6 +52,10 @@ export function createDemoApi({
 
   return {
     getOverview: () => request((overview) => overview),
+    getDashboard: (filters) => {
+      const query = { ...filters };
+      return request((overview) => buildDashboard(overview, query));
+    },
     listBankAccounts: () => request((overview) => overview.bankAccounts),
     listCreditCards: () => request((overview) => overview.creditCards),
     listLoans: () => request((overview) => overview.loans),

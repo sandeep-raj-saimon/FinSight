@@ -88,8 +88,45 @@ export interface DemoOverview {
   transactions: Transaction[];
 }
 
+export type DashboardCategory = NonNullable<Transaction["category"]> | "uncategorized";
+
+export interface DashboardFilters {
+  month?: string;
+  accountId?: string;
+  method?: Transaction["method"];
+  category?: DashboardCategory;
+}
+
+export interface DemoDashboard {
+  month: string;
+  months: string[];
+  accounts: Array<{ id: string; name: string; maskedNumber: string; kind: "bank" | "card" }>;
+  methods: Transaction["method"][];
+  categories: DashboardCategory[];
+  metrics: {
+    spending: number;
+    income: number;
+    incomeCount: number;
+    purchaseCount: number;
+    bankRecordCount: number;
+    inflows: number;
+    outflows: number;
+  };
+  trend: Array<{ month: string; spending: number }>;
+  byCategory: Array<{ category: DashboardCategory; amountMinor: number }>;
+  byMethod: Array<{ method: Transaction["method"]; amountMinor: number }>;
+  byAccount: Array<{ accountId: string; amountMinor: number }>;
+  coverage: Array<{ accountId: string; statements: StatementPeriod[]; status: "covered" | "partial" | "missing" }>;
+  unresolved: { purpose: number; method: number; category: number };
+  obligations: Array<{ accountId: string; statement: CardStatement }>;
+  records: Transaction[];
+  loans: Loan[];
+  currency: Currency;
+}
+
 export interface DemoApi {
   getOverview(): Promise<DemoOverview>;
+  getDashboard(filters?: DashboardFilters): Promise<DemoDashboard>;
   listBankAccounts(): Promise<BankAccount[]>;
   listCreditCards(): Promise<CreditCard[]>;
   listLoans(): Promise<Loan[]>;

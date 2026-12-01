@@ -1,10 +1,17 @@
-import type { DemoOverview } from "./api.ts";
+import type { DemoOverview, StatementPeriod } from "./types.ts";
 
 export function reportingMonths(overview: DemoOverview): string[] {
-  const statements = [...overview.bankAccounts, ...overview.creditCards].flatMap(({ statements }) =>
-    statements.map(({ periodEnd }) => periodEnd));
-  const dates = [...overview.transactions.map(({ date }) => date), ...statements];
-  return [...new Set(dates.map((date) => date.slice(0, 7)))].sort();
+  const months = new Set(overview.transactions.map(({ date }) => date.slice(0, 7)));
+  const statements = [...overview.bankAccounts, ...overview.creditCards].flatMap<StatementPeriod>(({ statements }) => statements);
+  for (const { periodStart, periodEnd } of statements) {
+    const firstOfMonth = new Date(periodStart.slice(0, 7) + "-01T00:00:00Z");
+    const end = Date.parse(periodEnd);
+    while (firstOfMonth.getTime() <= end) {
+      months.add(firstOfMonth.toISOString().slice(0, 7));
+      firstOfMonth.setUTCMonth(firstOfMonth.getUTCMonth() + 1);
+    }
+  }
+  return [...months].sort();
 }
 
 export function defaultReportingMonth(overview: DemoOverview): string {

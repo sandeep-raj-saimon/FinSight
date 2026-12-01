@@ -25,7 +25,15 @@
   font-size: 0.89rem;
 }
 
-.coverage { margin: -5px 0 18px; color: var(--quiet); font-size: 0.86rem; }
+.coverage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: -5px 0 18px;
+  color: var(--quiet);
+  font-size: 0.86rem;
+}
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr); gap: 15px; margin-bottom: 16px; }
 
@@ -94,14 +102,6 @@
 .legend, .lines { margin: 0; padding: 0; list-style: none; }
 .legend { display: grid; flex: 1; gap: 7px; min-width: 126px; }
 
-.legend li {
-  display: grid;
-  grid-template-columns: 9px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.78rem;
-}
-
 .legend i { width: 9px; height: 9px; border-radius: 50%; }
 .lines { color: var(--quiet); }
 .lines li { margin-top: 4px; }
@@ -159,3 +159,59 @@
   .donut { width: 104px; height: 104px; }
   .donut div { width: 72px; height: 72px; }
 }
+
+.filters select { max-width: min(100%, 14rem); }
+.filters label { min-width: 0; }
+
+.filterButton {
+  min-height: 35px;
+  padding: 5px 12px;
+  border: 1px solid #d6e1d8;
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.89rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filterButton:hover { background: var(--accent); }
+
+.coverageDialog {
+  width: min(620px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  padding: 23px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 16px 75px #0c241c44;
+}
+
+.coverageDialog::backdrop { background: #12292088; }
+.coverageDialog h2 { font-size: 1.25rem; }
+.coverageList { margin: 12px 0 0; padding: 0; list-style: none; }
+.coverageList li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.coverageList li:last-child { border-bottom: 0; }
+.emptyResult { color: var(--quiet); font-size: 0.89rem; }
+
+.legend button {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.legend button:hover span,
+.legend button[aria-pressed="true"] span { text-decoration: underline; }
+.textbtn[aria-pressed="true"] { color: var(--ink); }
