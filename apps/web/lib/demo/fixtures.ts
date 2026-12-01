@@ -51,7 +51,7 @@ const everydayOctober: CardStatement = {
 
 const travelOctober: CardStatement = {
   id: "demo-card-travel-2026-10",
-  periodStart: octoberStart,
+  periodStart: "2026-10-12",
   periodEnd: octoberEnd,
   openingBalanceMinor: 0,
   statementBalanceMinor: 0,
