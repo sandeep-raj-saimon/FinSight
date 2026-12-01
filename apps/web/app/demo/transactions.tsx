@@ -14,6 +14,7 @@ import {
   formatDate,
   formatMonth,
   methods,
+  money,
   purposes,
   transactionAmount,
   TransactionTable,
@@ -203,6 +204,15 @@ function TransactionDialog({ api, id, onClose, onChanged }: {
               </>
             )}
           </section>
+          {detail.bankReview && <section className={styles.correction} aria-labelledby={titleId + "-statement-review"}>
+            <h3 id={titleId + "-statement-review"}>Sample statement review</h3>
+            <dl className={styles.details}>
+              <dt>Extracted amount</dt><dd>{money(detail.bankReview.proposedAmountMinor)}</dd>
+              <dt>Verified source amount</dt><dd>{money(detail.bankReview.sourceAmountMinor)}</dd>
+              <dt>Extracted category</dt><dd>{categoryLabels[detail.bankReview.proposedCategory]}</dd>
+              <dt>Accepted category</dt><dd>{categoryLabels[detail.bankReview.acceptedCategory]}</dd>
+            </dl>
+          </section>}
           {transaction.purpose === "expense" && (
             <>
               <form className={styles.correction} onSubmit={saveCategory}>

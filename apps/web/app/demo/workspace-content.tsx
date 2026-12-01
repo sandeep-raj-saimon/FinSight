@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { DemoApi, DemoOverview, TransactionFilters } from "../../lib/demo/api";
+import type { CreditCard, DemoApi, TransactionFilters } from "../../lib/demo/api";
+import { BankAccounts } from "./bank-accounts";
 import { Dashboard } from "./dashboard";
 import { Transactions } from "./transactions";
 import { formatDate, money } from "./workspace-display";
@@ -12,30 +13,20 @@ export type WorkspaceNavigate = (view: WorkspaceView, filters?: TransactionFilte
 
 type Response =
   | { status: "loading" | "error" }
-  | { status: "loaded"; data: DemoOverview };
+  | { status: "loaded"; data: CreditCard[] };
 
 const copy: Record<WorkspaceView, { heading: string; description: string }> = {
   overview: { heading: "Overview", description: "Spending, income and cashflow across your recorded accounts." },
   transactions: { heading: "Transactions", description: "Search recorded entries and inspect their sample sources." },
-  bank: { heading: "Bank accounts", description: "Inspect masked accounts and their latest statement balances." },
+  bank: { heading: "Bank accounts", description: "Inspect statement periods, available balances and recorded activity." },
   cards: { heading: "Credit cards", description: "Review statement balances, due dates and current outstanding." },
 };
 
-function Records({ view, data }: { view: "bank" | "cards"; data: DemoOverview }) {
-  if (![data.bankAccounts, data.creditCards, data.loans, data.transactions].some(({ length }) => length)) {
-    return <p className={styles.card} role="status">This demo workspace has no financial records.</p>;
+function CardRecords({ data }: { data: CreditCard[] }) {
+  if (!data.length) {
+    return <p className={styles.card} role="status">This demo workspace has no credit cards.</p>;
   }
-  if (view === "bank") {
-    return <div className={styles.grid}>{data.bankAccounts.map(({ id, name, maskedNumber, balanceMinor, balanceAsOf }) => (
-      <section className={styles.card} key={id}>
-        <h2>{name} · {maskedNumber}</h2>
-        <dl className={styles.balances}>
-          <dt>Statement balance as of {formatDate(balanceAsOf)}</dt><dd>{money(balanceMinor)}</dd>
-        </dl>
-      </section>
-    ))}</div>;
-  }
-  return <div className={styles.grid}>{data.creditCards.map((card) => {
+  return <div className={styles.grid}>{data.map((card) => {
     const latest = card.statements[0];
     return <section className={styles.card} key={card.id}>
       <h2>{card.name} · {card.maskedNumber}</h2>
@@ -69,27 +60,27 @@ export function WorkspaceContent({
       {view === "overview" && <Dashboard api={api} navigate={navigate} restoreSample={restoreSample} />}
       {view === "transactions" && <Transactions api={api} initialFilters={transactionFilters}
         initialRecordId={transactionRecordId} restoreSample={restoreSample} />}
-      {(view === "bank" || view === "cards") && <WorkspaceResponse view={view} api={api} restoreSample={restoreSample} />}
+      {view === "bank" && <BankAccounts api={api} navigate={navigate} restoreSample={restoreSample} />}
+      {view === "cards" && <CardResponse api={api} restoreSample={restoreSample} />}
     </>
   );
 }
 
-function WorkspaceResponse({ view, api, restoreSample }: {
-  view: "bank" | "cards";
+function CardResponse({ api, restoreSample }: {
   api: DemoApi;
   restoreSample: () => void;
 }) {
   const [response, setResponse] = useState<Response>({ status: "loading" });
   useEffect(() => {
     let current = true;
-    api.getOverview().then(
+    api.listCreditCards().then(
       (data) => { if (current) setResponse({ status: "loaded", data }); },
       () => { if (current) setResponse({ status: "error" }); },
     );
     return () => { current = false; };
   }, [api]);
 
-  if (response.status === "loaded") return <Records view={view} data={response.data} />;
+  if (response.status === "loaded") return <CardRecords data={response.data} />;
   if (response.status === "loading") {
     return <p className={styles.card} role="status">Loading sample financial records…</p>;
   }
