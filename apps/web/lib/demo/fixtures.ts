@@ -13,21 +13,21 @@ const everydayCardId = "demo-card-everyday";
 const travelCardId = "demo-card-travel";
 const loanPaymentId = "demo-tx-loan-payment";
 
-const currentOctober: BankStatement = {
+const currentOctober = {
   id: "demo-bank-current-2026-10",
   periodStart: octoberStart,
   periodEnd: octoberEnd,
   openingBalanceMinor: 2_000_000,
   closingBalanceMinor: 15_540_000,
-};
+} satisfies BankStatement;
 
-const savingsOctober: BankStatement = {
+const savingsOctober = {
   id: "demo-bank-savings-2026-10",
   periodStart: octoberStart,
   periodEnd: octoberEnd,
   openingBalanceMinor: 200_000,
   closingBalanceMinor: 700_000,
-};
+} satisfies BankStatement;
 
 const everydaySeptember: CardStatement = {
   id: "demo-card-everyday-2026-09",

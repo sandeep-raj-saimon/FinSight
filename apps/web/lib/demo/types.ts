@@ -9,8 +9,8 @@ export interface StatementPeriod {
 }
 
 export interface BankStatement extends StatementPeriod {
-  openingBalanceMinor: number;
-  closingBalanceMinor: number;
+  openingBalanceMinor?: number;
+  closingBalanceMinor?: number;
 }
 
 export interface BankAccount {
@@ -153,12 +153,62 @@ export interface DemoTransactionDetail {
   account: DemoDashboard["accounts"][number];
   statement?: StatementPeriod;
   revisions: DemoCategoryRevision[];
+  bankReview?: DemoBankReviewEvidence;
+}
+
+export interface DemoBankReviewCandidate {
+  name: string;
+  date: string;
+  method: Transaction["method"];
+  purpose: Transaction["purpose"];
+  direction: TransactionDirection;
+  page: number;
+  row: number;
+  proposedAmountMinor: number;
+  sourceAmountMinor: number;
+  category: DashboardCategory;
+}
+
+export type DemoBankStatement = StatementPeriod & { name: string } & (
+  | { status: "accepted"; openingBalanceMinor?: number; closingBalanceMinor?: number; records: Transaction[] }
+  | { status: "processing" }
+  | { status: "needs-review"; candidate: DemoBankReviewCandidate }
+);
+
+export interface DemoBankAccount {
+  id: string;
+  name: string;
+  kind: BankAccount["kind"];
+  maskedNumber: string;
+  currency: Currency;
+  statements: DemoBankStatement[];
+}
+
+export interface DemoBankReviewInput {
+  amountMinor: number;
+  category: DashboardCategory;
+}
+
+export interface DemoBankReviewReceipt {
+  statementId: string;
+  accountId: string;
+  transactionId: string;
+  month: string;
+}
+
+export interface DemoBankReviewEvidence {
+  proposedAmountMinor: number;
+  sourceAmountMinor: number;
+  proposedCategory: DashboardCategory;
+  acceptedCategory: DashboardCategory;
 }
 
 export interface DemoApi {
   getOverview(): Promise<DemoOverview>;
   getDashboard(filters?: DashboardFilters): Promise<DemoDashboard>;
   listBankAccounts(): Promise<BankAccount[]>;
+  getBankWorkspace(): Promise<DemoBankAccount[]>;
+  reviewBankStatement(statementId: string, input: DemoBankReviewInput): Promise<DemoBankReviewReceipt>;
   listCreditCards(): Promise<CreditCard[]>;
   listLoans(): Promise<Loan[]>;
   listTransactions(): Promise<Transaction[]>;

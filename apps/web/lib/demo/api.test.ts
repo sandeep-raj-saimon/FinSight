@@ -110,9 +110,11 @@ test("synthetic transactions resolve to accounts, source periods and statement b
       const rows = transactions.filter(({ source }) => (
         source.kind === "statement" && source.statementId === statement.id
       ));
-      const closingBalance = "closingBalanceMinor" in statement
-        ? statement.closingBalanceMinor : statement.statementBalanceMinor;
-      assert.equal(statement.openingBalanceMinor + netMovement(rows), closingBalance, statement.id);
+      const closingBalance = "statementBalanceMinor" in statement
+        ? statement.statementBalanceMinor : statement.closingBalanceMinor;
+      if (statement.openingBalanceMinor !== undefined && closingBalance !== undefined) {
+        assert.equal(statement.openingBalanceMinor + netMovement(rows), closingBalance, statement.id);
+      }
     }
   }
 
