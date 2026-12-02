@@ -7,8 +7,11 @@ FinSight is a personal finance platform that turns statements into records you c
 The first public release supports one bank statement format and one credit card statement format.
 
 1. **Upload a statement.** Sign in, manage uploaded statements, and track processing.
+
 2. **Review your records.** Correct extracted fields against their sources and review ambiguous transfers or repayments.
+
 3. **Understand activity across accounts.** See spending, income, cashflow, available balances and card due dates, with coverage gaps shown.
+
 4. **Ask a question.** Ask “How much did I spend last month across my accounts?” and inspect the records and documents supporting the answer.
 
 The longer-term roadmap includes loans, EMIs, loan prepayment scenarios and automated ingestion.
